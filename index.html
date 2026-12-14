@@ -1717,7 +1717,7 @@
       loadedDocumentId = null;
   }
 
-  // --- PHOTOPEA AUTO-FIT TEXT SCRIPT (88% MAX WIDTH, SAFE UNIT CONVERSION, NO CUSTOM APP PROPS) ---
+  // --- PHOTOPEA AUTO-FIT TEXT SCRIPT (88% MAX WIDTH, PIXEL-LOCKED + RESIZE FALLBACK) ---
   function buildPhotopeaTextScript(designId, safeText) {
       const safeDocId = String(designId || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
       const saved = designOrigMetrics[designId];
@@ -1728,14 +1728,16 @@
 
       return `try {
           if (app.documents.length > 0) {
+              app.preferences.rulerUnits = Units.PIXELS;
               var doc = app.activeDocument;
               var newText = "${safeText}";
               var docKey = "${safeDocId}";
               function toNum(v) {
                   if (v === null || v === undefined) return NaN;
                   if (typeof v === "number") return v;
-                  if (typeof v === "object" && typeof v.value === "number") return v.value;
-                  return parseFloat(v);
+                  try { if (typeof v.as === "function") return Number(v.as("px")); } catch (e) {}
+                  try { if (typeof v.value === "number") return v.value; } catch (e) {}
+                  return parseFloat("" + v);
               }
               var foundLayer = null;
               function findLayer(layers) {
@@ -1780,16 +1782,17 @@
                   var b = foundLayer.bounds;
                   var curW = toNum(b[2]) - toNum(b[0]);
 
-                  if (!isNaN(maxW) && maxW > 0 && !isNaN(curW) && curW > maxW && !isNaN(origSize) && origSize > 0) {
-                      var newSize = origSize * (maxW / curW);
-                      if (newSize < 6) newSize = 6;
-                      foundLayer.textItem.size = newSize;
-                      b = foundLayer.bounds;
-                      var curW2 = toNum(b[2]) - toNum(b[0]);
-                      if (!isNaN(curW2) && curW2 > maxW && curW2 > 0) {
-                          var refinedSize = newSize * (maxW / curW2);
-                          if (refinedSize < 6) refinedSize = 6;
-                          foundLayer.textItem.size = refinedSize;
+                  if (!isNaN(maxW) && maxW > 0 && !isNaN(curW) && curW > maxW) {
+                      if (!isNaN(origSize) && origSize > 0) {
+                          var newSize = origSize * (maxW / curW);
+                          if (newSize < 6) newSize = 6;
+                          foundLayer.textItem.size = newSize;
+                          b = foundLayer.bounds;
+                          curW = toNum(b[2]) - toNum(b[0]);
+                      }
+                      if (!isNaN(curW) && curW > maxW) {
+                          var scalePct = (maxW / curW) * 100;
+                          foundLayer.resize(scalePct, scalePct, AnchorPosition.MIDDLECENTER);
                           b = foundLayer.bounds;
                       }
                   }
