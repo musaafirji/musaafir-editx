@@ -1717,7 +1717,7 @@
       loadedDocumentId = null;
   }
 
-  // --- PHOTOPEA AUTO-FIT TEXT SCRIPT (88% MAX WIDTH, PIXEL-LOCKED + RESIZE FALLBACK) ---
+  // --- PHOTOPEA AUTO-FIT TEXT SCRIPT (88% MAX WIDTH, PIXEL-LOCKED + BOTTOMCENTER RESIZE FALLBACK) ---
   function buildPhotopeaTextScript(designId, safeText) {
       const safeDocId = String(designId || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
       const saved = designOrigMetrics[designId];
@@ -1792,7 +1792,7 @@
                       }
                       if (!isNaN(curW) && curW > maxW) {
                           var scalePct = (maxW / curW) * 100;
-                          foundLayer.resize(scalePct, scalePct, AnchorPosition.MIDDLECENTER);
+                          foundLayer.resize(scalePct, scalePct, AnchorPosition.BOTTOMCENTER);
                           b = foundLayer.bounds;
                       }
                   }
