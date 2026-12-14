@@ -330,6 +330,71 @@
       border-top: 1px solid var(--card-border);
   }
 
+  /* --- COMPACT SINGLE-STEP LIVE UPLOAD PROGRESS BOX --- */
+  .upload-live-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--bg-color);
+      border: 1px solid var(--card-border);
+      animation: fadeIn 0.2s ease;
+  }
+  .upload-live-box.error {
+      border-color: rgba(239, 68, 68, 0.45);
+  }
+  .upload-live-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 7px;
+  }
+  .upload-live-pct {
+      font-size: 12px;
+      color: #8b5cf6;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+  }
+  .upload-live-box.error .upload-live-pct {
+      color: #ef4444;
+  }
+  .upload-live-track {
+      width: 100%;
+      height: 6px;
+      background: var(--input-bg);
+      border-radius: 999px;
+      overflow: hidden;
+  }
+  .upload-live-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+      border-radius: 999px;
+      transition: width 0.15s ease;
+  }
+  .upload-live-box.error .upload-live-fill {
+      background: #ef4444;
+  }
+  .upload-live-box.processing .upload-live-fill {
+      animation: pulseBar 1.2s ease-in-out infinite;
+  }
+  @keyframes pulseBar {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+  }
+  .upload-live-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+  }
+
   /* --- TOGGLE SWITCH STYLES --- */
   .toggle-row {
       display: flex;
@@ -529,6 +594,7 @@
         <div class="form-row"><label>PSD File (With Effects)</label><input type="file" id="admin-file" accept=".psd" required></div>
         
         <button class="btn primary" onclick="saveDesignAdmin()" style="padding:14px 25px;font-size:16px;width:100%;">⬆ Save Design</button>
+        <div class="upload-live-box" id="admin-upload-progress"></div>
       </div>
       <div class="card"><h3 style="margin-top:0;font-weight:600;">Manage Designs</h3><div id="admin-list"></div></div>
     </div>
@@ -622,7 +688,11 @@
       <div class="form-row"><label>Custom Font (.TTF / .OTF)</label><input type="file" id="pub-font" accept=".ttf,.otf" required></div>
       
       <div class="form-row"><label>PSD File</label><input type="file" id="pub-file" accept=".psd" required></div>
-      <div class="modal-actions" style="margin-top:25px;"><button class="btn" onclick="closePublicSubmitModal()">Cancel</button><button class="btn primary" onclick="submitPublicDesign()">Submit</button></div>
+      <div class="modal-actions" style="margin-top:25px;">
+        <button class="btn" id="pub-cancel-btn" onclick="closePublicSubmitModal()">Cancel</button>
+        <button class="btn primary" onclick="submitPublicDesign()">Submit</button>
+      </div>
+      <div class="upload-live-box" id="pub-upload-progress"></div>
     </div>
   </div>
 
@@ -693,6 +763,111 @@
   let activePreloadStartTime = 0;
   let activeFetchController = null;
   let loadedFonts = new Set();
+
+  // --- COMPACT SINGLE-STEP LIVE UPLOAD PROGRESS HELPERS ---
+  function formatFileSize(bytes) {
+      if (!bytes || bytes <= 0) return '0 KB';
+      if (bytes < 1024 * 1024) {
+          return (bytes / 1024).toFixed(1) + ' KB';
+      }
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+
+  function updateLiveUploadUI(boxId, { label, pct = 0, loadedBytes = 0, totalBytes = 0, state = 'uploading' }) {
+      const box = document.getElementById(boxId);
+      if (!box) return;
+
+      box.style.display = 'block';
+      box.classList.remove('error', 'processing');
+      if (state === 'error') box.classList.add('error');
+      if (state === 'processing') box.classList.add('processing');
+
+      const clampedPct = Math.max(0, Math.min(100, Math.round(pct)));
+      const rightTopText = state === 'error' ? 'Failed' : `${clampedPct}%`;
+      const leftSizeText = formatFileSize(loadedBytes);
+      const rightSizeText = formatFileSize(totalBytes);
+
+      box.innerHTML = `
+          <div class="upload-live-top">
+              <span>${label}</span>
+              <span class="upload-live-pct">${rightTopText}</span>
+          </div>
+          <div class="upload-live-track">
+              <div class="upload-live-fill" style="width:${clampedPct}%;"></div>
+          </div>
+          <div class="upload-live-bottom">
+              <span>${leftSizeText}</span>
+              <span>${rightSizeText}</span>
+          </div>
+      `;
+  }
+
+  function hideLiveUploadUI(boxId) {
+      const box = document.getElementById(boxId);
+      if (!box) return;
+      box.style.display = 'none';
+      box.classList.remove('error', 'processing');
+      box.innerHTML = '';
+  }
+
+  function uploadFileWithProgress({ url, formData, headers = {}, file, label, boxId, onProcessingText = '' }) {
+      return new Promise((resolve, reject) => {
+          const totalSize = file ? file.size : 0;
+          updateLiveUploadUI(boxId, {
+              label,
+              pct: 0,
+              loadedBytes: 0,
+              totalBytes: totalSize,
+              state: 'uploading'
+          });
+
+          const xhr = new XMLHttpRequest();
+          xhr.open('POST', url, true);
+          Object.entries(headers).forEach(([k, v]) => xhr.setRequestHeader(k, v));
+
+          xhr.upload.onprogress = (e) => {
+              const total = e.lengthComputable ? e.total : totalSize;
+              const loaded = Math.min(e.loaded, total);
+              const pct = total > 0 ? Math.round((loaded / total) * 100) : 0;
+              updateLiveUploadUI(boxId, {
+                  label,
+                  pct,
+                  loadedBytes: loaded,
+                  totalBytes: total,
+                  state: 'uploading'
+              });
+          };
+
+          xhr.upload.onload = () => {
+              if (onProcessingText) {
+                  updateLiveUploadUI(boxId, {
+                      label: onProcessingText,
+                      pct: 100,
+                      loadedBytes: totalSize,
+                      totalBytes: totalSize,
+                      state: 'processing'
+                  });
+              }
+          };
+
+          xhr.onload = () => {
+              let data = {};
+              try { data = JSON.parse(xhr.responseText || '{}'); } catch (e) {}
+              if (xhr.status >= 200 && xhr.status < 300) {
+                  resolve(data);
+              } else {
+                  const errMsg = data?.error?.message || data?.error || `Upload failed (${xhr.status})`;
+                  reject(new Error(errMsg));
+              }
+          };
+
+          xhr.onerror = () => {
+              reject(new Error('Network error while uploading file.'));
+          };
+
+          xhr.send(formData);
+      });
+  }
 
   // --- SAFE MEMORY CLEANUP FOR GENERATED OBJECT URLS ---
   function revokeGeneratedBlobUrl(designId) {
@@ -1373,9 +1548,13 @@
               ? "Your design will be reviewed by admin before going live."
               : "Your design will be published immediately after upload.";
       }
+      hideLiveUploadUI('pub-upload-progress');
       document.getElementById('publicSubmitModal').classList.add('active'); 
   }
-  function closePublicSubmitModal() { document.getElementById('publicSubmitModal').classList.remove('active'); }
+  function closePublicSubmitModal() {
+      hideLiveUploadUI('pub-upload-progress');
+      document.getElementById('publicSubmitModal').classList.remove('active');
+  }
   
   async function submitPublicDesign() {
       const n = document.getElementById('pub-name').value.trim();
@@ -1387,29 +1566,63 @@
       if(!n || !p || !pr || !f) return showAlert("Missing", "Please fill all fields including Custom Font.", "⚠️");
       
       const btn = document.querySelector('button[onclick="submitPublicDesign()"]');
-      const txt = btn.innerHTML; btn.innerHTML = 'Uploading...'; btn.disabled = true;
+      const cancelBtn = document.getElementById('pub-cancel-btn');
+      const txt = btn.innerHTML;
+      btn.innerHTML = 'Uploading...';
+      btn.disabled = true;
+      if (cancelBtn) cancelBtn.disabled = true;
       
       const fdPr = new FormData(); fdPr.append('file', pr); fdPr.append('upload_preset', "test_preset");
       const fdF = new FormData(); fdF.append('file', f); fdF.append('upload_preset', "test_preset");
       const fdP = new FormData(); fdP.append('file', p); fdP.append('upload_preset', "test_preset");
+
+      const progressBoxId = 'pub-upload-progress';
+      let currentStepLabel = 'Uploading preview...';
+      let currentStepFile = pr;
       
       try {
-          const resPr = await fetch(`https://api.cloudinary.com/v1_1/fujerk60/auto/upload`, {method:'POST',body:fdPr});
-          const dPr = await resPr.json();
-          if(!resPr.ok || !dPr.secure_url) throw new Error(dPr.error?.message || "Preview upload failed.");
-          
-          const resF = await fetch(`https://api.cloudinary.com/v1_1/fujerk60/raw/upload`,{method:'POST',body:fdF});
-          const dF = await resF.json();
-          if(!resF.ok || !dF.secure_url) throw new Error(dF.error?.message || "Font upload failed.");
+          const dPr = await uploadFileWithProgress({
+              url: 'https://api.cloudinary.com/v1_1/fujerk60/auto/upload',
+              formData: fdPr,
+              file: pr,
+              label: 'Uploading preview...',
+              boxId: progressBoxId
+          });
+          if(!dPr.secure_url) throw new Error(dPr.error?.message || "Preview upload failed.");
+
+          currentStepLabel = 'Uploading font...';
+          currentStepFile = f;
+          const dF = await uploadFileWithProgress({
+              url: 'https://api.cloudinary.com/v1_1/fujerk60/raw/upload',
+              formData: fdF,
+              file: f,
+              label: 'Uploading font...',
+              boxId: progressBoxId
+          });
+          if(!dF.secure_url) throw new Error(dF.error?.message || "Font upload failed.");
           const fontDirectLink = dF.secure_url;
 
-          const resP = await fetch(`${SUPABASE_URL}/functions/v1/upload-to-dbimg`, {
-              method: 'POST', headers: { 'Authorization': `Bearer ${SUPABASE_KEY}` }, body: fdP 
+          currentStepLabel = 'Uploading PSD...';
+          currentStepFile = p;
+          const dP = await uploadFileWithProgress({
+              url: `${SUPABASE_URL}/functions/v1/upload-to-dbimg`,
+              formData: fdP,
+              headers: { 'Authorization': `Bearer ${SUPABASE_KEY}` },
+              file: p,
+              label: 'Uploading PSD...',
+              onProcessingText: 'Processing PSD...',
+              boxId: progressBoxId
           });
-          const dP = await resP.json();
-          if(!resP.ok) throw new Error(dP.error || "PSD upload failed on server.");
           if(!dP.directUrl) throw new Error("PSD upload returned invalid URL.");
           const psdDirectLink = "https://dbimg.app" + dP.directUrl;
+
+          updateLiveUploadUI(progressBoxId, {
+              label: 'Saving design...',
+              pct: 100,
+              loadedBytes: p.size,
+              totalBytes: p.size,
+              state: 'processing'
+          });
 
           const targetStatus = requireApprovalEnabled ? 'pending' : 'published';
           const targetOrder = requireApprovalEnabled
@@ -1430,9 +1643,18 @@
           }
           document.getElementById('pub-name').value = ''; document.getElementById('pub-file').value = ''; document.getElementById('pub-preview').value = ''; document.getElementById('pub-font').value = '';
       } catch(err) {
+          updateLiveUploadUI(progressBoxId, {
+              label: currentStepLabel.replace('...', ''),
+              pct: 100,
+              loadedBytes: 0,
+              totalBytes: currentStepFile ? currentStepFile.size : 0,
+              state: 'error'
+          });
           showAlert("Failed", err.message || "Could not submit design.", "❌");
       } finally {
-          btn.innerHTML = txt; btn.disabled = false;
+          btn.innerHTML = txt;
+          btn.disabled = false;
+          if (cancelBtn) cancelBtn.disabled = false;
       }
   }
 
@@ -2165,30 +2387,60 @@
       
       const btn = document.querySelector('button[onclick="saveDesignAdmin()"]');
       const txt = btn.innerHTML; 
-      btn.innerHTML='<span class="btn-spinner"></span> Uploading files...'; 
+      btn.innerHTML='<span class="btn-spinner"></span> Uploading...'; 
       btn.disabled=true;
       
       const fdPr = new FormData(); fdPr.append('file', pr); fdPr.append('upload_preset', "test_preset");
       const fdF = new FormData(); fdF.append('file', f); fdF.append('upload_preset', "test_preset");
       const fdP = new FormData(); fdP.append('file', p); fdP.append('upload_preset', "test_preset");
+
+      const progressBoxId = 'admin-upload-progress';
+      let currentStepLabel = 'Uploading preview...';
+      let currentStepFile = pr;
       
       try{
-          const resPr = await fetch(`https://api.cloudinary.com/v1_1/fujerk60/auto/upload`,{method:'POST',body:fdPr});
-          const dPr = await resPr.json();
-          if(!resPr.ok || !dPr.secure_url) throw new Error(dPr.error?.message || "Preview upload failed.");
-          
-          const resF = await fetch(`https://api.cloudinary.com/v1_1/fujerk60/raw/upload`,{method:'POST',body:fdF});
-          const dF = await resF.json();
-          if(!resF.ok || !dF.secure_url) throw new Error(dF.error?.message || "Font upload failed.");
+          const dPr = await uploadFileWithProgress({
+              url: 'https://api.cloudinary.com/v1_1/fujerk60/auto/upload',
+              formData: fdPr,
+              file: pr,
+              label: 'Uploading preview...',
+              boxId: progressBoxId
+          });
+          if(!dPr.secure_url) throw new Error(dPr.error?.message || "Preview upload failed.");
+
+          currentStepLabel = 'Uploading font...';
+          currentStepFile = f;
+          const dF = await uploadFileWithProgress({
+              url: 'https://api.cloudinary.com/v1_1/fujerk60/raw/upload',
+              formData: fdF,
+              file: f,
+              label: 'Uploading font...',
+              boxId: progressBoxId
+          });
+          if(!dF.secure_url) throw new Error(dF.error?.message || "Font upload failed.");
           const fontDirectLink = dF.secure_url;
 
-          const resP = await fetch(`${SUPABASE_URL}/functions/v1/upload-to-dbimg`, {
-              method: 'POST', headers: { 'Authorization': `Bearer ${SUPABASE_KEY}` }, body: fdP 
+          currentStepLabel = 'Uploading PSD...';
+          currentStepFile = p;
+          const dP = await uploadFileWithProgress({
+              url: `${SUPABASE_URL}/functions/v1/upload-to-dbimg`,
+              formData: fdP,
+              headers: { 'Authorization': `Bearer ${SUPABASE_KEY}` },
+              file: p,
+              label: 'Uploading PSD...',
+              onProcessingText: 'Processing PSD...',
+              boxId: progressBoxId
           });
-          const dP = await resP.json();
-          if(!resP.ok) throw new Error(dP.error || "PSD upload failed on server.");
           if(!dP.directUrl) throw new Error("PSD upload returned invalid URL.");
           const psdDirectLink = "https://dbimg.app" + dP.directUrl;
+
+          updateLiveUploadUI(progressBoxId, {
+              label: 'Saving design...',
+              pct: 100,
+              loadedBytes: p.size,
+              totalBytes: p.size,
+              state: 'processing'
+          });
           
           const minO = allDesigns.length > 0 ? Math.min(...allDesigns.map(d => d.order || 0)) - 1 : 1;
           
@@ -2197,11 +2449,19 @@
           }]);
           if (dbErr) throw dbErr;
           
+          hideLiveUploadUI(progressBoxId);
           document.getElementById('admin-name').value=''; document.getElementById('admin-file').value=''; document.getElementById('admin-preview').value=''; document.getElementById('admin-font').value='';
           
           showAlert("Success!","Design Published!","🎉"); 
           loadAllData();
       }catch(err){ 
+          updateLiveUploadUI(progressBoxId, {
+              label: currentStepLabel.replace('...', ''),
+              pct: 100,
+              loadedBytes: 0,
+              totalBytes: currentStepFile ? currentStepFile.size : 0,
+              state: 'error'
+          });
           showAlert("Failed", err.message || "Could not publish design.", "❌"); 
       } finally {
           btn.innerHTML=txt; btn.disabled=false;
