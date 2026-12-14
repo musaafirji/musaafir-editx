@@ -32,10 +32,10 @@
   #photopea-frame{position:fixed;bottom:0;left:0;width:10px;height:10px;z-index:99998;opacity:.01!important;border:none;pointer-events:none}
   
   #app-wrapper{position:relative;z-index:10;background-color:var(--bg-color);background-image:var(--bg-image);background-attachment:fixed;min-height:100vh;width:100%;color:var(--text-main);transition:background-color .4s,color .4s;overflow-x:hidden}
-  #global-loader{display:none;position:fixed;inset:0;z-index:99999;background:rgba(10,12,16,.7);backdrop-filter:blur(10px);flex-direction:column;align-items:center;justify-content:center;color:#8b5cf6;font-size:22px;font-weight:600;text-align:center}
+  #global-loader{display:none;position:fixed;inset:0;z-index:99999;background:rgba(10,12,16,.7);backdrop-filter:blur(10px);flex-direction:column;align-items:center;justify-content:center;color:#8b5cf6;font-size:22px;font-weight:600;text-align:center;padding:20px}
   #global-loader.active{display:flex}
   header{padding:15px 20px;background:var(--header-bg);backdrop-filter:blur(15px);border-bottom:1px solid var(--header-border);display:flex;justify-content:center;align-items:center;position:sticky;top:0;z-index:1000}
-  .header-content{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+  .header-content{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;cursor:pointer}
   
   .logo-text{font-family:'Zen Dots',sans-serif;font-weight:400;font-size:24px;letter-spacing:0;padding-bottom:5px;background:linear-gradient(270deg,#ff8a00,#e52e71,#8b5cf6,#3b82f6,#ff8a00);background-size:300% 300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:gradient-shift 4s ease infinite;filter:drop-shadow(0 0 15px rgba(139,92,246,.4))}
   
@@ -50,13 +50,22 @@
   #user-view{padding-bottom:50px}#category-bar{display:flex;overflow-x:auto;gap:12px;padding:25px 20px;max-width:1200px;margin:0 auto;-ms-overflow-style:none;scrollbar-width:none}#category-bar::-webkit-scrollbar{display:none}
   .cat-tab{padding:10px 22px;border:1px solid var(--btn-border);border-radius:30px;background:var(--cat-bg);backdrop-filter:blur(10px);color:var(--cat-color);white-space:nowrap;cursor:pointer;font-size:14px;font-weight:500}.cat-tab.active{background:linear-gradient(135deg,rgba(59,130,246,.9),rgba(139,92,246,.9));border-color:rgba(139,92,246,.6);color:#fff;font-weight:600}
   
-  #design-grid {
-      column-width: 320px; 
-      column-gap: 25px;
+  /* --- SMART LEFT-TO-RIGHT MASONRY --- */
+  #design-grid, #shared-folder-grid {
+      display: flex;
+      align-items: flex-start;
+      gap: 25px;
       padding: 20px;
       max-width: 1200px;
       margin: 0 auto;
       width: 100%;
+  }
+  .masonry-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
   }
 
   .design-card {
@@ -67,20 +76,15 @@
       display: flex; 
       flex-direction: column;
       box-shadow: 0 5px 20px rgba(0,0,0,.1);
-      margin-bottom: 25px; 
       width: 100%;
-      break-inside: avoid; 
-      -webkit-column-break-inside: avoid;
-      page-break-inside: avoid;
   }
   
   .design-card .img-container{position:relative;cursor:pointer;background:#000;overflow:hidden; width:100%;}
   .design-card img{width:100%;display:block;object-fit:cover;transition:opacity .3s,filter .3s; min-height: 150px;}
   
-  .user-copy-btn {
+  .user-copy-btn, .user-bulk-btn {
       position: absolute;
       bottom: 12px;
-      left: 12px;
       display: none;
       align-items: center;
       gap: 6px;
@@ -97,11 +101,14 @@
       transition: all 0.2s ease;
       z-index: 10;
   }
-  .user-copy-btn:hover {
+  .user-copy-btn { left: 12px; }
+  .user-bulk-btn { right: 12px; }
+  .user-copy-btn:hover, .user-bulk-btn:hover {
       background: rgba(15, 23, 42, 0.95);
       transform: translateY(-2px);
   }
-  .design-card.active .user-copy-btn {
+  .design-card.active .user-copy-btn,
+  .design-card.active .user-bulk-btn {
       display: flex;
       animation: slideUpFade 0.3s ease forwards;
   }
@@ -139,7 +146,7 @@
 
   .action-area{display:none;padding:20px;background:var(--action-bg);border-top:2px solid #3b82f6;margin-top:auto}.design-card.active{border-color:#3b82f6;box-shadow:0 0 0 2px rgba(59,130,246,.5)}.design-card.active .action-area{display:block}.action-area input{width:100%;padding:14px 16px;font-size:16px;border-radius:10px;border:1px solid var(--input-border);background:var(--input-bg);color:var(--text-main);margin-bottom:12px;outline:none}
   .spinner{width:40px;height:40px;border:4px solid rgba(139,92,246,.3);border-top-color:#8b5cf6;border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-  #contact-page,#about-page{display:none;padding:30px 20px;max-width:900px;margin:0 auto}.page-header{display:flex;align-items:center;margin-bottom:30px;gap:15px}.back-btn{background:var(--btn-bg);border:1px solid var(--btn-border);color:var(--text-main);padding:10px 15px;border-radius:8px;cursor:pointer;font-size:14px}
+  #contact-page,#about-page,#gallery-page{display:none;padding:30px 20px;max-width:900px;margin:0 auto}.page-header{display:flex;align-items:center;margin-bottom:30px;gap:15px}.back-btn{background:var(--btn-bg);border:1px solid var(--btn-border);color:var(--text-main);padding:10px 15px;border-radius:8px;cursor:pointer;font-size:14px}
   .contact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}.contact-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px;padding:30px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none;color:var(--text-main)}.contact-card svg{width:45px;height:45px;margin-bottom:15px}.contact-card h3{margin:0 0 5px;font-size:18px}.contact-card p{margin:0;color:var(--text-muted);font-size:13px}
   .about-section{background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px;padding:30px;margin-bottom:25px}.about-heading{margin-top:0;font-size:20px;text-align:center;border-bottom:1px solid var(--card-border);padding-bottom:15px;position:relative}.about-heading span{font-family:'Audiowide',sans-serif;background:linear-gradient(270deg,#e52e71,#8b5cf6,#3b82f6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.about-heading::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:2px;background:linear-gradient(90deg,#e52e71,#8b5cf6,#3b82f6)}.about-section p{color:var(--text-muted);line-height:1.8;font-size:15px;text-align:justify}
   .features-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:15px;margin-top:20px}.feature-item{background:var(--bg-color);padding:15px;border-radius:10px;border:1px solid var(--card-border)}.feature-item h4{margin:0 0 5px;color:var(--text-main);font-size:16px}.feature-item p{margin:0;color:var(--text-muted);font-size:13px}
@@ -192,6 +199,175 @@
       margin-top: 25px;
       text-align: center;
   }
+
+  /* --- MUSAAFIR'S GALLERY & SHARED VIEWER STYLES --- */
+  #gallery-page {
+      max-width: 650px;
+      animation: slideUpFade 0.4s ease forwards;
+  }
+  .gallery-upload-box {
+      border: 2px dashed rgba(139, 92, 246, 0.45);
+      border-radius: 14px;
+      padding: 35px 20px;
+      text-align: center;
+      cursor: pointer;
+      background: var(--bg-color);
+      transition: all 0.25s ease;
+      margin-bottom: 20px;
+  }
+  .gallery-upload-box:hover {
+      border-color: #8b5cf6;
+      background: rgba(139, 92, 246, 0.06);
+  }
+  .gallery-upload-icon {
+      font-size: 38px;
+      margin-bottom: 8px;
+  }
+  .gallery-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(75px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 4px;
+  }
+  .gallery-thumb {
+      position: relative;
+      aspect-ratio: 1;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+  }
+  .gallery-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+  }
+  .gallery-thumb-remove {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.75);
+      color: #fff;
+      border: none;
+      font-size: 12px;
+      line-height: 20px;
+      text-align: center;
+      cursor: pointer;
+      padding: 0;
+  }
+  .gallery-result-card {
+      display: none;
+      background: var(--bg-color);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 14px;
+      padding: 22px 18px;
+      text-align: center;
+      animation: slideUpFade 0.3s ease forwards;
+  }
+  .gallery-link-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin: 15px 0;
+  }
+  .gallery-link-box input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--input-border);
+      background: var(--card-bg);
+      color: var(--text-main);
+      font-size: 13px;
+      text-align: center;
+      outline: none;
+  }
+  #shared-viewer-page {
+      display: none;
+      padding: 25px 15px 50px;
+      max-width: 1200px;
+      margin: 0 auto;
+      animation: slideUpFade 0.4s ease forwards;
+  }
+  .single-shared-card {
+      max-width: 520px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,.2);
+  }
+  .single-shared-card img {
+      width: 100%;
+      display: block;
+      background: #000;
+  }
+  .single-shared-actions {
+      padding: 18px;
+      background: var(--action-bg);
+      border-top: 1px solid var(--card-border);
+  }
+
+  /* --- TOGGLE SWITCH STYLES --- */
+  .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 14px 16px;
+      background: var(--bg-color);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      margin-bottom: 12px;
+  }
+  .toggle-row:last-child { margin-bottom: 0; }
+  .toggle-info h4 { margin: 0 0 3px; font-size: 14px; font-weight: 600; color: var(--text-main); }
+  .toggle-info p { margin: 0; font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+  .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+      flex-shrink: 0;
+  }
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: rgba(156, 163, 175, 0.35);
+      transition: .3s;
+      border-radius: 30px;
+  }
+  .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #ffffff;
+      transition: .3s;
+      border-radius: 50%;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+  }
+  .toggle-switch input:checked + .toggle-slider {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  }
+  .toggle-switch input:checked + .toggle-slider:before {
+      transform: translateX(22px);
+  }
   
   #admin-view{padding:30px 20px;display:none;max-width:900px;margin:auto}.tabs{display:flex;gap:10px;margin-bottom:25px;border-bottom:1px solid var(--card-border);padding-bottom:15px;overflow-x:auto}.tab{padding:10px 20px;border:1px solid var(--btn-border);border-radius:8px;background:var(--tab-bg);cursor:pointer;font-size:14px;font-weight:500;color:var(--text-main);white-space:nowrap}.tab.active{background:#3b82f6;border-color:#3b82f6;color:#fff}
   .panel{display:none}.panel.active{display:block}.card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;padding:25px;margin-bottom:25px}.form-row{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}.form-row label{font-size:13px;color:var(--text-muted);font-weight:600;text-transform:uppercase}.form-row input,.form-row select{background:var(--input-bg);border:1px solid var(--input-border);color:var(--text-main);padding:12px;border-radius:8px;font-size:14px;outline:none}
@@ -210,16 +386,22 @@
 </head>
 <body>
 <iframe id="photopea-frame" src="about:blank"></iframe>
-<div id="global-loader"><div class="spinner"></div><div id="global-loader-text" style="margin-top:20px;">Processing...</div></div>
+<div id="global-loader"><div class="spinner"></div><div id="global-loader-text" style="margin-top:20px;">Downloading design....</div></div>
 
 <div id="toast-container"></div>
 
 <div id="app-wrapper">
   <div class="menu-overlay" id="menuOverlay" onclick="toggleMenu()"></div>
-  <header><div class="header-content"><div class="logo-text">Musaafir Editx</div><div class="tagline">Designed To Impress</div></div><div class="header-icons"><div class="icon-btn" onclick="toggleMenu()">☰</div></div>
+  <header>
+    <div class="header-content" onclick="goHome()">
+      <div class="logo-text">Musaafir Editx</div>
+      <div class="tagline">Designed To Impress</div>
+    </div>
+    <div class="header-icons"><div class="icon-btn" onclick="toggleMenu()">☰</div></div>
     <div class="dropdown-menu" id="dropdownMenu">
       <div class="menu-item" id="theme-menu-item" onclick="toggleTheme()">☀️ Switch to Light Theme</div>
       <div class="menu-item" id="admin-nav-item" onclick="handleAdminNav()">🔒 Admin Login</div>
+      <div class="menu-item" onclick="openGallery(); toggleMenu();">🖼️ Gallery</div>
       <div class="menu-item" onclick="openSubmitFlow(); toggleMenu();">➕ Submit Design</div>
       <div class="menu-item" onclick="openGuide(); toggleMenu();">📖 How to Use</div>
       <div class="menu-item" onclick="openContact(); toggleMenu();">📞 Contact Us</div>
@@ -228,10 +410,57 @@
   </header>
   
   <div id="user-view"><div id="category-bar"></div><div id="design-grid"></div></div>
+
+  <!-- MUSAAFIR'S GALLERY PAGE -->
+  <div id="gallery-page">
+    <div class="page-header">
+      <button class="back-btn" onclick="closeSubPage('gallery-page')">← Back</button>
+    </div>
+    <div class="guidelines-content">
+      <h2 class="about-heading" style="border-bottom:none; padding-bottom:5px;"><span>Musaafir's Gallery</span></h2>
+      <p class="intro">Upload single or multiple images to generate shareable links.</p>
+
+      <div id="gallery-upload-section">
+        <div class="gallery-upload-box" onclick="document.getElementById('gallery-file-input').click()">
+          <div class="gallery-upload-icon">☁️</div>
+          <div style="font-weight:600; font-size:15px; margin-bottom:4px;">Tap to Select Images</div>
+          <div style="font-size:12px; color:var(--text-muted);">Images only • Max 100 images • Max 32 MB per image</div>
+        </div>
+        <input type="file" id="gallery-file-input" accept="image/*" multiple style="display:none;" onchange="handleGalleryFiles(this.files)">
+
+        <div id="gallery-selected-info" style="display:none; font-size:13px; color:var(--text-muted); margin-bottom:10px; text-align:center; font-weight:500;"></div>
+        <div class="gallery-preview-grid" id="gallery-preview-grid" style="display:none;"></div>
+
+        <div id="gallery-progress-container" style="display:none; margin-bottom:18px;">
+          <div id="gallery-progress-text" style="font-size:13px; margin-bottom:6px; font-weight:600; color:#8b5cf6; text-align:center;">Uploading 0 of 0...</div>
+          <div style="width:100%; height:6px; background:var(--input-bg); border-radius:3px; overflow:hidden;">
+            <div id="gallery-progress-bar" style="width:0%; height:100%; background:linear-gradient(90deg,#3b82f6,#8b5cf6); transition:width .25s;"></div>
+          </div>
+        </div>
+
+        <button class="btn primary" id="gallery-upload-btn" onclick="uploadGalleryImages()" style="width:100%; padding:14px; font-size:16px;">Upload</button>
+      </div>
+
+      <div class="gallery-result-card" id="gallery-result-card">
+        <div style="font-size:38px; margin-bottom:8px;">✅</div>
+        <h3 id="gallery-result-title" style="margin:0 0 6px; font-size:18px;">Link Ready!</h3>
+        <div class="gallery-link-box">
+          <input type="text" id="gallery-share-url" readonly>
+          <button class="btn primary" onclick="copyGalleryLink()" style="padding:10px 24px;">📋 Copy</button>
+        </div>
+        <button class="btn" onclick="resetGalleryUpload()" style="width:100%; padding:12px; margin-top:4px;">🔄 Upload More</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHARED LINK VIEWER (?img= / ?folder=) -->
+  <div id="shared-viewer-page">
+    <div id="shared-viewer-content"></div>
+  </div>
   
   <div id="contact-page"><div class="page-header"><button class="back-btn" onclick="closeSubPage('contact-page')">← Back</button><h2 style="margin:0;font-weight:600;font-size:20px;">Get in touch</h2></div><div class="contact-grid">
-    <a href="#" id="contact-fb" target="_blank" class="contact-card"><svg viewBox="0 0 24 24" fill="none" stroke="#1877F2" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg><h3>Facebook</h3><p>Connect with Us</p></a>
-    <a href="#" id="contact-wa" target="_blank" class="contact-card"><svg viewBox="0 0 24 24" fill="none" stroke="#25D366" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg><h3>WhatsApp</h3><p>Let's chat</p></a>
+    <a href="#" id="contact-fb" target="_blank" rel="noopener noreferrer" class="contact-card"><svg viewBox="0 0 24 24" fill="none" stroke="#1877F2" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg><h3>Facebook</h3><p>Connect with Us</p></a>
+    <a href="#" id="contact-wa" target="_blank" rel="noopener noreferrer" class="contact-card"><svg viewBox="0 0 24 24" fill="none" stroke="#25D366" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg><h3>WhatsApp</h3><p>Let's chat</p></a>
     <a href="#" id="contact-email" class="contact-card"><svg viewBox="0 0 24 24" fill="none" stroke="#EA4335" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg><h3>Email</h3><p>Drop a message</p></a></div></div>
   
   <div id="about-page"><div class="page-header"><button class="back-btn" onclick="closeSubPage('about-page')">← Back</button><h2 style="margin:0;font-weight:600;font-size:20px;">About Us</h2></div>
@@ -299,7 +528,41 @@
     
     <div id="panel-categories" class="panel"><div class="card"><h3 style="margin-top:0;font-weight:600;">Add New Category</h3><div class="form-row"><label>Category Name</label><input type="text" id="cat-name" placeholder="e.g., Wedding, Birthday"></div><button class="btn primary" onclick="saveCategoryAdmin()" style="width:100%;">+ Add Category</button></div><div class="card"><h3 style="margin-top:0;font-weight:600;">Manage Categories</h3><div id="cat-list"></div></div></div>
     
-    <div id="panel-settings" class="panel"><div class="card"><h3 style="margin-top:0;font-weight:600;">Contact Links Settings</h3><div class="form-row"><label>Facebook Profile URL</label><input type="text" id="setting-fb" placeholder="https://facebook.com/yourprofile"></div><div class="form-row"><label>WhatsApp Number (with country code)</label><input type="text" id="setting-wa" placeholder="923000000000"></div><div class="form-row"><label>Email Address</label><input type="text" id="setting-email" placeholder="your-email@example.com"></div><button class="btn primary" onclick="saveSettingsAdmin()" style="width:100%;">Save Settings</button></div></div>
+    <div id="panel-settings" class="panel">
+      <!-- PUBLIC USERS SETTINGS CARD -->
+      <div class="card">
+        <h3 style="margin-top:0;font-weight:600;">Public Users Settings</h3>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <h4>Bulk Generation</h4>
+            <p>Allow public users to use Bulk Generate on design cards.</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggle-public-bulk" onchange="saveToggleSetting('public_bulk', this.checked, this)">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <h4>Pending Approvals</h4>
+            <p>Require admin approval before public submitted designs go live.</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggle-require-approval" checked onchange="saveToggleSetting('require_approval', this.checked, this)">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- CONTACT LINKS SETTINGS CARD -->
+      <div class="card">
+        <h3 style="margin-top:0;font-weight:600;">Contact Links Settings</h3>
+        <div class="form-row"><label>Facebook Profile URL</label><input type="text" id="setting-fb" placeholder="https://facebook.com/yourprofile"></div>
+        <div class="form-row"><label>WhatsApp Number (with country code)</label><input type="text" id="setting-wa" placeholder="923000000000"></div>
+        <div class="form-row"><label>Email Address</label><input type="text" id="setting-email" placeholder="your-email@example.com"></div>
+        <button class="btn primary" onclick="saveSettingsAdmin()" style="width:100%;">Save Settings</button>
+      </div>
+    </div>
     
     <div id="panel-stats" class="panel"><div class="card"><h3 style="margin-top:0;font-weight:600;">Dashboard Stats</h3><div id="admin-stats-content"></div></div></div>
 
@@ -340,7 +603,7 @@
   <div class="modal-overlay" id="publicSubmitModal">
     <div class="modal-box" style="text-align:left;">
       <h3 style="color:#8b5cf6;margin-top:0;">Submit Your Design</h3>
-      <p style="font-size:12px; color:var(--text-muted); margin-bottom:15px;">Your design will be reviewed by admin before going live.</p>
+      <p id="pub-submit-note" style="font-size:12px; color:var(--text-muted); margin-bottom:15px;">Your design will be reviewed by admin before going live.</p>
       <div class="form-row"><label>Design Name</label><input type="text" id="pub-name" placeholder="e.g., King Art" required></div>
       <div class="form-row"><label>Category</label><select id="pub-category" required></select></div>
       <div class="form-row"><label>Preview Image (JPG/PNG)</label><input type="file" id="pub-preview" accept="image/*" required></div>
@@ -354,7 +617,24 @@
 
   <div class="modal-overlay" id="editModal"><div class="modal-box edit-modal-box"><h3 id="editModalTitle">Edit</h3><div class="form-row"><label>Name</label><input type="text" id="edit-name"></div><div class="form-row" id="edit-category-row"><label>Category</label><select id="edit-category"></select></div><div class="modal-actions" style="margin-top:25px;"><button class="btn" onclick="closeEditModal()">Cancel</button><button class="btn primary" onclick="saveEdit()">Save Changes</button></div></div></div>
   
-  <div class="modal-overlay" id="bulkGenerateModal"><div class="modal-box" style="text-align:left;"><h3 style="color:#8b5cf6;margin-top:0;">📦 Bulk Generate (Max 20)</h3><p style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">Enter names line by line.</p><textarea id="bulkNamesInput" style="width:100%;height:120px;padding:10px;border-radius:8px;background:var(--input-bg);color:var(--text-main);border:1px solid var(--input-border);margin-bottom:15px;font-family:monospace;outline:none;resize:none;"></textarea><div id="bulkProgressContainer" style="display:none;margin-bottom:20px;"><div style="font-size:13px;margin-bottom:5px;font-weight:600;color:#8b5cf6;" id="bulkProgressText">Generating 0 of 0...</div><div style="width:100%;height:6px;background:var(--input-bg);border-radius:3px;overflow:hidden;"><div id="bulkProgressBar" style="width:0%;height:100%;background:linear-gradient(90deg,#3b82f6,#8b5cf6);transition:width .3s;"></div></div></div><div class="modal-actions"><button class="btn" id="bulkCancelBtn" onclick="closeBulkModal()">Cancel</button><button class="btn primary" id="bulkStartBtn" onclick="startBulkGeneration()">Start Generation</button></div></div></div>
+  <div class="modal-overlay" id="bulkGenerateModal">
+    <div class="modal-box" style="text-align:left;">
+      <h3 style="color:#8b5cf6;margin-top:0;">📦 Bulk Generate (Max 100)</h3>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">Enter or paste names line by line.</p>
+      <textarea id="bulkNamesInput" rows="6" placeholder="Ali&#10;Ahmed&#10;Hania" oninput="updateBulkNameCount()" style="width:100%;height:140px;padding:10px;border-radius:8px;background:var(--input-bg);color:var(--text-main);border:1px solid var(--input-border);margin-bottom:8px;font-family:monospace;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:break-word;outline:none;resize:vertical;"></textarea>
+      <div id="bulkNameCount" style="font-size:12px;color:var(--text-muted);margin-bottom:15px;text-align:right;">0 / 100 names ready</div>
+      <div id="bulkProgressContainer" style="display:none;margin-bottom:20px;">
+        <div style="font-size:13px;margin-bottom:5px;font-weight:600;color:#8b5cf6;" id="bulkProgressText">Generating 0 of 0...</div>
+        <div style="width:100%;height:6px;background:var(--input-bg);border-radius:3px;overflow:hidden;">
+          <div id="bulkProgressBar" style="width:0%;height:100%;background:linear-gradient(90deg,#3b82f6,#8b5cf6);transition:width .3s;"></div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="bulkCancelBtn" onclick="closeBulkModal()">Cancel</button>
+        <button class="btn primary" id="bulkStartBtn" onclick="startBulkGeneration()">Start Generation</button>
+      </div>
+    </div>
+  </div>
   
   <div class="modal-overlay" id="customAlertModal"><div class="modal-box"><div class="modal-icon" id="alertIcon">✅</div><h3 class="modal-title" id="alertTitle">Success</h3><p class="modal-msg" id="alertMsg">Action completed.</p><div class="modal-actions"><button class="btn primary" onclick="closeCustomAlert()">Okay</button></div></div></div>
   
@@ -366,9 +646,8 @@
 <script>
   const SUPABASE_URL = "https://wacpvhatgnttejkysgqd.supabase.co";
   const SUPABASE_KEY = "sb_publishable_ik3CjSFxytZPpLVT1VCAYA_c2idSRTg";
-  
-  const CLOUDFLARE_PROXY_URL = "https://proxy.musaafirji.cc"; 
-  
+  const CLOUDFLARE_PROXY_URL = "https://proxy.musaafirji.cc";
+  const MAX_GALLERY_FILE_SIZE = 32 * 1024 * 1024; // 32 MB (ImgBB limit)
   const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   let allDesigns=[],allCategories=[],currentDesignId=null,currentCategoryFilter='all',editingId=null,editingType='';
@@ -376,9 +655,19 @@
   
   let currentUser = null;
   let currentUserRole = 'public'; 
-
-  // ✅ Yahan ek variable banaya jo page refresh hote hi false ho jayega
   let hasSeenGuidelinesThisLoad = false;
+
+  // Public Users Settings flags
+  let publicBulkEnabled = false;
+  let requireApprovalEnabled = true;
+
+  // Gallery & Masonry state
+  let gallerySelectedFiles = [];
+  let sharedFolderUrls = [];
+  let lastMasonryCols = 0;
+
+  // Track generated single-image Object URLs per card for safe memory cleanup
+  const generatedBlobUrls = {};
 
   const frame=document.getElementById('photopea-frame'),globalLoader=document.getElementById('global-loader'),globalLoaderText=document.getElementById('global-loader-text');
   let isPhotopeaReady=false,pendingGeneration=null,generationTimeout=null;
@@ -388,7 +677,75 @@
   let cachedDesignId = null;
   let loadedDocumentId = null;
   let isPreloading = false;
-  let loadedFonts = new Set();   
+  let activePreloadStartTime = 0;
+  let activeFetchController = null;
+  let loadedFonts = new Set();
+
+  // --- SAFE MEMORY CLEANUP FOR GENERATED OBJECT URLS ---
+  function revokeGeneratedBlobUrl(designId) {
+      if (designId && generatedBlobUrls[designId]) {
+          try { URL.revokeObjectURL(generatedBlobUrls[designId]); } catch (e) {}
+          delete generatedBlobUrls[designId];
+      }
+  }
+
+  function revokeAllGeneratedBlobUrls() {
+      Object.keys(generatedBlobUrls).forEach(id => revokeGeneratedBlobUrl(id));
+  }
+
+  // --- URL VALIDATION & FILE HELPERS ---
+  function isSafeHttpUrl(url) {
+      if (typeof url !== 'string') return false;
+      try {
+          const parsed = new URL(url);
+          return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+      } catch (e) {
+          return false;
+      }
+  }
+
+  function getFileNameFromUrl(url, fallbackIndex = 1) {
+      try {
+          const parsed = new URL(url);
+          const rawName = decodeURIComponent(parsed.pathname.split('/').filter(Boolean).pop() || '');
+          if (rawName && rawName.includes('.')) return rawName;
+      } catch (e) {}
+      return `Musaafir_Image_${fallbackIndex}.jpg`;
+  }
+
+  // --- SMART LEFT-TO-RIGHT MASONRY HELPERS ---
+  function getMasonryColCount() {
+      const w = window.innerWidth;
+      if (w >= 960) return 3;
+      if (w >= 620) return 2;
+      return 1;
+  }
+
+  function buildMasonryHTML(items, renderItemFn) {
+      const colCount = getMasonryColCount();
+      lastMasonryCols = colCount;
+      const cols = Array.from({ length: colCount }, () => []);
+      items.forEach((item, idx) => {
+          cols[idx % colCount].push(renderItemFn(item, idx));
+      });
+      return cols.map(colItems => `<div class="masonry-col">${colItems.join('')}</div>`).join('');
+  }
+
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+          const newCols = getMasonryColCount();
+          if (newCols !== lastMasonryCols) {
+              if (document.getElementById('user-view').style.display !== 'none') {
+                  renderUser();
+              }
+              if (document.getElementById('shared-viewer-page').style.display !== 'none' && sharedFolderUrls.length > 1) {
+                  renderSharedFolderGrid();
+              }
+          }
+      }, 150);
+  });
 
   function getOptimizedCloudinaryUrl(url) {
       if (!url) return '';
@@ -396,6 +753,17 @@
           return url.replace('/image/upload/', '/image/upload/q_auto,f_auto,w_600/');
       }
       return url; 
+  }
+
+  function goHome() {
+      isAdminView = false;
+      revokeAllGeneratedBlobUrls();
+      hideAllViews();
+      document.getElementById('user-view').style.display = 'block';
+      if (window.location.search) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+      }
+      renderUser();
   }
 
   async function checkAuth() {
@@ -443,18 +811,24 @@
       const email = document.getElementById('login-email').value;
       const password = document.getElementById('login-password').value;
       const btn = document.getElementById('login-btn');
-      btn.innerText = "Logging in..."; btn.disabled = true;
-      
-      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      btn.innerText = "Login"; btn.disabled = false;
-      
-      if (error) { 
-          showAlert("Login Failed", error.message, "❌"); 
-      } else { 
-          closeLoginModal(); 
+      btn.innerText = "Logging in...";
+      btn.disabled = true;
+
+      try {
+          const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) {
+              showAlert("Login Failed", error.message, "❌");
+              return;
+          }
+          closeLoginModal();
           showToastMessage("Logged in successfully!");
-          await checkAuth(); 
+          await checkAuth();
           if (!isAdminView) { toggleView(); } else { loadAllData(); }
+      } catch (err) {
+          showAlert("Login Failed", err.message || "Unexpected error during login.", "❌");
+      } finally {
+          btn.innerText = "Login";
+          btn.disabled = false;
       }
   }
 
@@ -465,6 +839,14 @@
 
   async function loadAllData(){
       try {
+          const urlParams = new URLSearchParams(window.location.search);
+          const sharedImgId = urlParams.get('img');
+          const sharedFolderId = urlParams.get('folder');
+
+          if (sharedImgId || sharedFolderId) {
+              await loadSharedLinkView(sharedImgId || sharedFolderId);
+          }
+
           const{data:catData,error:catErr}=await supabaseClient.from('categories').select('*').order('order');
           if(catErr)throw catErr;
           allCategories=catData||[];
@@ -484,20 +866,412 @@
 
           await loadSettings();
           
-          const urlParams = new URLSearchParams(window.location.search);
-          const sharedDesignId = urlParams.get('design');
-          if(sharedDesignId && allDesigns.some(d => d.id === sharedDesignId)) {
-              currentDesignId = sharedDesignId;
-              currentCategoryFilter = 'all';
-              setTimeout(() => {
-                  const targetCard = document.getElementById('card-' + sharedDesignId);
-                  if (targetCard) targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              }, 500);
+          if (!sharedImgId && !sharedFolderId) {
+              const sharedDesignId = urlParams.get('design');
+              if(sharedDesignId && allDesigns.some(d => d.id === sharedDesignId)) {
+                  currentDesignId = sharedDesignId;
+                  currentCategoryFilter = 'all';
+                  setTimeout(() => {
+                      const targetCard = document.getElementById('card-' + sharedDesignId);
+                      if (targetCard) targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }, 500);
+              }
           }
           
           renderAdmin(); renderPending(); renderUser(); renderStats();
       } catch(err){
           showAlert("Data Load Error","Could not fetch data.","❌");
+      }
+  }
+
+  // --- MUSAAFIR'S GALLERY FUNCTIONS (IMGBB, IMAGES ONLY, MAX 100 IMAGES, MAX 32 MB PER IMAGE) ---
+  function openGallery() {
+      isAdminView = false;
+      revokeAllGeneratedBlobUrls();
+      hideAllViews();
+      document.getElementById('gallery-page').style.display = 'block';
+  }
+
+  function handleGalleryFiles(fileList) {
+      const incoming = Array.from(fileList || []);
+      if (incoming.length === 0) return;
+
+      const validFiles = [];
+      let nonImageCount = 0;
+      let oversizedCount = 0;
+
+      for (const file of incoming) {
+          if (!file.type || !file.type.startsWith('image/')) {
+              nonImageCount++;
+          } else if (file.size > MAX_GALLERY_FILE_SIZE) {
+              oversizedCount++;
+          } else {
+              validFiles.push(file);
+          }
+      }
+
+      if (nonImageCount > 0 || oversizedCount > 0) {
+          const parts = [];
+          if (nonImageCount > 0) parts.push(`${nonImageCount} non-image file${nonImageCount > 1 ? 's' : ''}`);
+          if (oversizedCount > 0) parts.push(`${oversizedCount} image${oversizedCount > 1 ? 's' : ''} over 32 MB`);
+          showAlert("Some Files Skipped", `${parts.join(' and ')} skipped.`, "⚠️");
+      }
+
+      if (validFiles.length === 0) {
+          document.getElementById('gallery-file-input').value = '';
+          return;
+      }
+
+      const combined = [...gallerySelectedFiles, ...validFiles];
+      if (combined.length > 100) {
+          showAlert("Limit Reached", "You can upload a maximum of 100 images at once.", "⚠️");
+          gallerySelectedFiles = combined.slice(0, 100);
+      } else {
+          gallerySelectedFiles = combined;
+      }
+      document.getElementById('gallery-file-input').value = '';
+      renderGalleryPreviews();
+  }
+
+  function removeGalleryFile(index) {
+      gallerySelectedFiles.splice(index, 1);
+      renderGalleryPreviews();
+  }
+
+  function renderGalleryPreviews() {
+      const grid = document.getElementById('gallery-preview-grid');
+      const info = document.getElementById('gallery-selected-info');
+      grid.innerHTML = '';
+
+      if (gallerySelectedFiles.length === 0) {
+          grid.style.display = 'none';
+          info.style.display = 'none';
+          return;
+      }
+
+      info.style.display = 'block';
+      info.innerText = `${gallerySelectedFiles.length} image${gallerySelectedFiles.length > 1 ? 's' : ''} selected`;
+      grid.style.display = 'grid';
+
+      gallerySelectedFiles.forEach((file, idx) => {
+          const thumb = document.createElement('div');
+          thumb.className = 'gallery-thumb';
+
+          const img = document.createElement('img');
+          const objUrl = URL.createObjectURL(file);
+          img.src = objUrl;
+          img.onload = () => URL.revokeObjectURL(objUrl);
+          thumb.appendChild(img);
+
+          const rmBtn = document.createElement('button');
+          rmBtn.className = 'gallery-thumb-remove';
+          rmBtn.textContent = '×';
+          rmBtn.addEventListener('click', () => removeGalleryFile(idx));
+          thumb.appendChild(rmBtn);
+
+          grid.appendChild(thumb);
+      });
+  }
+
+  function generateShortId(length = 8) {
+      const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+      const randomBytes = new Uint8Array(length);
+      if (window.crypto && window.crypto.getRandomValues) {
+          window.crypto.getRandomValues(randomBytes);
+      } else {
+          for (let i = 0; i < length; i++) randomBytes[i] = Math.floor(Math.random() * 256);
+      }
+      let res = '';
+      for (let i = 0; i < length; i++) {
+          res += chars.charAt(randomBytes[i] % chars.length);
+      }
+      return res;
+  }
+
+  function uploadSingleGalleryFile(file, initialTimeoutMs = 15000) {
+      return new Promise((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          const fd = new FormData();
+          fd.append('file', file);
+
+          let responded = false;
+          let timer = setTimeout(() => {
+              if (!responded) {
+                  xhr.abort();
+                  reject(new Error("INITIAL_TIMEOUT"));
+              }
+          }, initialTimeoutMs);
+
+          const resetTimer = () => {
+              if (responded) return;
+              clearTimeout(timer);
+              timer = setTimeout(() => {
+                  if (!responded) {
+                      xhr.abort();
+                      reject(new Error("INITIAL_TIMEOUT"));
+                  }
+              }, initialTimeoutMs);
+          };
+
+          xhr.upload.onprogress = () => { resetTimer(); };
+          xhr.upload.onload = () => { resetTimer(); };
+
+          xhr.onreadystatechange = () => {
+              if (xhr.readyState >= 2 && !responded) {
+                  responded = true;
+                  clearTimeout(timer);
+              }
+          };
+
+          xhr.onload = () => {
+              clearTimeout(timer);
+              let data = {};
+              try { data = JSON.parse(xhr.responseText || "{}"); } catch (e) {}
+              if (xhr.status >= 200 && xhr.status < 300 && data.directUrl) {
+                  resolve(data.directUrl);
+              } else {
+                  reject(new Error(data.error || `Upload failed (${xhr.status})`));
+              }
+          };
+
+          xhr.onerror = () => {
+              clearTimeout(timer);
+              reject(new Error("NETWORK_ERROR"));
+          };
+
+          xhr.open('POST', `${SUPABASE_URL}/functions/v1/upload-gallery-image`, true);
+          xhr.setRequestHeader('Authorization', `Bearer ${SUPABASE_KEY}`);
+          xhr.send(fd);
+      });
+  }
+
+  async function uploadGalleryFileWithRetry(file, maxInitialWaitMs = 15000) {
+      const startTime = Date.now();
+
+      while (true) {
+          const elapsed = Date.now() - startTime;
+          const remaining = maxInitialWaitMs - elapsed;
+          if (remaining <= 0) {
+              throw new Error("Connection timed out. Please try again.");
+          }
+
+          try {
+              return await uploadSingleGalleryFile(file, remaining);
+          } catch (err) {
+              const isRetryable = err.message === "INITIAL_TIMEOUT" || err.message === "NETWORK_ERROR";
+              if (!isRetryable) throw err;
+              if (Date.now() - startTime >= maxInitialWaitMs) {
+                  throw new Error("Connection timed out. Please try again.");
+              }
+              await new Promise(r => setTimeout(r, 500));
+          }
+      }
+  }
+
+  async function uploadGalleryImages() {
+      if (gallerySelectedFiles.length === 0) {
+          return showAlert("No Images", "Please select at least 1 image to upload.", "⚠️");
+      }
+
+      const btn = document.getElementById('gallery-upload-btn');
+      const progContainer = document.getElementById('gallery-progress-container');
+      const progText = document.getElementById('gallery-progress-text');
+      const progBar = document.getElementById('gallery-progress-bar');
+
+      btn.disabled = true;
+      btn.innerText = "Uploading...";
+      progContainer.style.display = 'block';
+      progBar.style.width = '0%';
+
+      const uploadedUrls = [];
+      const total = gallerySelectedFiles.length;
+
+      try {
+          for (let i = 0; i < total; i++) {
+              progText.innerText = `Uploading ${i + 1} of ${total}...`;
+              const directUrl = await uploadGalleryFileWithRetry(gallerySelectedFiles[i], 15000);
+
+              if (!isSafeHttpUrl(directUrl)) {
+                  throw new Error("Invalid URL returned.");
+              }
+              uploadedUrls.push(directUrl);
+              progBar.style.width = (((i + 1) / total) * 100) + '%';
+          }
+
+          progText.innerText = "Generating link...";
+          const shortId = generateShortId(8);
+          const linkType = uploadedUrls.length === 1 ? 'single' : 'folder';
+
+          const { error: dbErr } = await supabaseClient
+              .from('shared_links')
+              .insert([{ id: shortId, type: linkType, urls: uploadedUrls }]);
+          if (dbErr) throw dbErr;
+
+          const param = linkType === 'single' ? 'img' : 'folder';
+          const finalLink = `${window.location.origin}/?${param}=${shortId}`;
+
+          document.getElementById('gallery-upload-section').style.display = 'none';
+          document.getElementById('gallery-result-title').innerText = linkType === 'single' ? "Link Ready!" : `Folder Link Ready (${uploadedUrls.length} Images)`;
+          document.getElementById('gallery-share-url').value = finalLink;
+          document.getElementById('gallery-result-card').style.display = 'block';
+
+      } catch (err) {
+          showAlert("Upload Failed", err.message || "Could not upload images.", "❌");
+      } finally {
+          btn.disabled = false;
+          btn.innerText = "Upload";
+          progContainer.style.display = 'none';
+      }
+  }
+
+  function copyGalleryLink() {
+      const url = document.getElementById('gallery-share-url').value;
+      navigator.clipboard.writeText(url)
+          .then(() => showToastMessage("Link Copied!"))
+          .catch(() => showAlert("Error", "Could not copy link.", "❌"));
+  }
+
+  function resetGalleryUpload() {
+      gallerySelectedFiles = [];
+      renderGalleryPreviews();
+      document.getElementById('gallery-result-card').style.display = 'none';
+      document.getElementById('gallery-upload-section').style.display = 'block';
+  }
+
+  // --- SHARED LINK VIEWER (?img= & ?folder=) WITH SAFE DOM RENDERING ---
+  function createSharedImageVisual(url, index) {
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = `Shared Image ${index}`;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      return img;
+  }
+
+  function createSharedActionButton(url, index) {
+      const dlBtn = document.createElement('button');
+      dlBtn.className = 'btn primary';
+      dlBtn.style.width = '100%';
+      dlBtn.style.padding = '14px';
+      dlBtn.style.fontSize = '16px';
+      dlBtn.textContent = '⬇️ Download';
+      dlBtn.addEventListener('click', () => downloadGalleryImage(url, index, dlBtn));
+      return dlBtn;
+  }
+
+  function renderSharedFolderGrid() {
+      const content = document.getElementById('shared-viewer-content');
+      if (!content || sharedFolderUrls.length === 0) return;
+
+      content.innerHTML = '';
+      const grid = document.createElement('div');
+      grid.id = 'shared-folder-grid';
+
+      const colCount = getMasonryColCount();
+      lastMasonryCols = colCount;
+      const cols = Array.from({ length: colCount }, () => {
+          const col = document.createElement('div');
+          col.className = 'masonry-col';
+          return col;
+      });
+
+      sharedFolderUrls.forEach((url, idx) => {
+          const card = document.createElement('div');
+          card.className = 'design-card';
+          card.id = `shared-card-${idx}`;
+
+          const visualWrap = document.createElement('div');
+          visualWrap.className = 'img-container';
+          visualWrap.addEventListener('click', () => toggleSharedCard(idx));
+          visualWrap.appendChild(createSharedImageVisual(url, idx + 1));
+
+          const actionArea = document.createElement('div');
+          actionArea.className = 'action-area';
+          actionArea.appendChild(createSharedActionButton(url, idx + 1));
+
+          card.appendChild(visualWrap);
+          card.appendChild(actionArea);
+          cols[idx % colCount].appendChild(card);
+      });
+
+      cols.forEach(col => grid.appendChild(col));
+      content.appendChild(grid);
+  }
+
+  async function loadSharedLinkView(id) {
+      hideAllViews();
+      sharedFolderUrls = [];
+      const viewer = document.getElementById('shared-viewer-page');
+      const content = document.getElementById('shared-viewer-content');
+      viewer.style.display = 'block';
+      content.innerHTML = `<div style="text-align:center; padding:60px 20px;"><div class="spinner" style="margin:0 auto 15px;"></div><p style="color:var(--text-muted);">Loading...</p></div>`;
+
+      try {
+          const { data, error } = await supabaseClient
+              .from('shared_links')
+              .select('*')
+              .eq('id', id)
+              .single();
+
+          const validUrls = (data && Array.isArray(data.urls)) ? data.urls.filter(isSafeHttpUrl) : [];
+
+          if (error || !data || validUrls.length === 0) {
+              content.innerHTML = `<div style="text-align:center; padding:60px 20px;"><h3>Link Not Found</h3><p style="color:var(--text-muted);">This link may have expired or been removed.</p></div>`;
+              return;
+          }
+
+          if (data.type === 'single' || validUrls.length === 1) {
+              const imageUrl = validUrls[0];
+              content.innerHTML = '';
+
+              const card = document.createElement('div');
+              card.className = 'single-shared-card';
+              card.appendChild(createSharedImageVisual(imageUrl, 1));
+
+              const actions = document.createElement('div');
+              actions.className = 'single-shared-actions';
+              actions.appendChild(createSharedActionButton(imageUrl, 1));
+
+              card.appendChild(actions);
+              content.appendChild(card);
+          } else {
+              sharedFolderUrls = validUrls;
+              renderSharedFolderGrid();
+          }
+      } catch (err) {
+          content.innerHTML = `<div style="text-align:center; padding:60px 20px;"><h3>Error Loading Gallery</h3></div>`;
+      }
+  }
+
+  function toggleSharedCard(idx) {
+      const card = document.getElementById(`shared-card-${idx}`);
+      if (!card) return;
+      const wasActive = card.classList.contains('active');
+      document.querySelectorAll('#shared-folder-grid .design-card.active').forEach(c => c.classList.remove('active'));
+      if (!wasActive) card.classList.add('active');
+  }
+
+  async function downloadGalleryImage(url, index, btnEl) {
+      if (!isSafeHttpUrl(url)) return showAlert("Error", "Invalid image URL.", "❌");
+      const origText = btnEl ? btnEl.textContent : '⬇️ Download';
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Downloading...'; }
+      try {
+          const proxyUrl = `${CLOUDFLARE_PROXY_URL}?url=${encodeURIComponent(url)}`;
+          const res = await fetch(proxyUrl);
+          if (!res.ok) throw new Error("Proxy fetch failed");
+          const blob = await res.blob();
+          const blobUrl = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = getFileNameFromUrl(url, index);
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+      } catch (err) {
+          window.open(url, '_blank', 'noopener,noreferrer');
+      } finally {
+          if (btnEl) { btnEl.disabled = false; btnEl.textContent = origText; }
       }
   }
 
@@ -548,15 +1322,22 @@
   }
 
   async function incrementDownload(designId) {
-      await supabaseClient.rpc('increment_download', { design_id: designId });
-      const design = allDesigns.find(d => d.id === designId);
-      if (design) design.downloads = (design.downloads || 0) + 1;
-      renderStats();
+      try {
+          const { error } = await supabaseClient.rpc('increment_download', { design_id: designId });
+          if (error) {
+              console.warn("increment_download RPC error:", error.message);
+              return;
+          }
+          const design = allDesigns.find(d => d.id === designId);
+          if (design) design.downloads = (design.downloads || 0) + 1;
+          renderStats();
+      } catch (err) {
+          console.warn("incrementDownload failed:", err.message);
+      }
   }
 
-  // --- NEW: GUIDANCE FLOW LOGIC (Per Session) ---
+  // --- GUIDANCE FLOW LOGIC (Per Session) ---
   function openSubmitFlow() {
-      // Ab ye sirf current session (page reload hone tak) yaad rakhega
       if (hasSeenGuidelinesThisLoad) {
           openPublicSubmitModal();
       } else {
@@ -566,14 +1347,19 @@
   }
   
   function proceedToUpload() {
-      hasSeenGuidelinesThisLoad = true; // Variable update kar diya
+      hasSeenGuidelinesThisLoad = true;
       closeSubPage('guidelines-page');
       openPublicSubmitModal();
   }
-  // --------------------------------
 
   function openPublicSubmitModal() { 
       document.getElementById('pub-category').innerHTML = allCategories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      const noteEl = document.getElementById('pub-submit-note');
+      if (noteEl) {
+          noteEl.innerText = requireApprovalEnabled
+              ? "Your design will be reviewed by admin before going live."
+              : "Your design will be published immediately after upload.";
+      }
       document.getElementById('publicSubmitModal').classList.add('active'); 
   }
   function closePublicSubmitModal() { document.getElementById('publicSubmitModal').classList.remove('active'); }
@@ -597,7 +1383,7 @@
       try {
           const resPr = await fetch(`https://api.cloudinary.com/v1_1/fujerk60/auto/upload`, {method:'POST',body:fdPr});
           const dPr = await resPr.json();
-          if(!dPr.secure_url) throw new Error("Preview upload failed.");
+          if(!resPr.ok || !dPr.secure_url) throw new Error(dPr.error?.message || "Preview upload failed.");
           
           const resF = await fetch(`https://api.cloudinary.com/v1_1/fujerk60/raw/upload`,{method:'POST',body:fdF});
           const dF = await resF.json();
@@ -611,17 +1397,28 @@
           if(!resP.ok) throw new Error(dP.error || "PSD upload failed on server.");
           if(!dP.directUrl) throw new Error("PSD upload returned invalid URL.");
           const psdDirectLink = "https://dbimg.app" + dP.directUrl;
+
+          const targetStatus = requireApprovalEnabled ? 'pending' : 'published';
+          const targetOrder = requireApprovalEnabled
+              ? 999
+              : (allDesigns.length > 0 ? Math.min(...allDesigns.map(d => d.order || 0)) - 1 : 1);
           
-          await supabaseClient.from('designs').insert([{
-              id:'d_'+Date.now(), name:n, category_id:c, psd_url:psdDirectLink, preview_url:dPr.secure_url, font_url:fontDirectLink, status:'pending', order: 999, downloads: 0
+          const { error: dbErr } = await supabaseClient.from('designs').insert([{
+              id:'d_'+Date.now(), name:n, category_id:c, psd_url:psdDirectLink, preview_url:dPr.secure_url, font_url:fontDirectLink, status:targetStatus, order: targetOrder, downloads: 0
           }]);
+          if (dbErr) throw dbErr;
           
-          btn.innerHTML = txt; btn.disabled = false;
           closePublicSubmitModal();
-          showAlert("Submitted!", "Your design is pending approval.", "✅");
+          if (requireApprovalEnabled) {
+              showAlert("Submitted!", "Your design is pending approval.", "✅");
+          } else {
+              showAlert("Published!", "Your design is now live!", "🎉");
+              loadAllData();
+          }
           document.getElementById('pub-name').value = ''; document.getElementById('pub-file').value = ''; document.getElementById('pub-preview').value = ''; document.getElementById('pub-font').value = '';
       } catch(err) {
-          showAlert("Failed", err.message, "❌");
+          showAlert("Failed", err.message || "Could not submit design.", "❌");
+      } finally {
           btn.innerHTML = txt; btn.disabled = false;
       }
   }
@@ -629,6 +1426,7 @@
   let isAdminView = false;
   function toggleView(){
       isAdminView = !isAdminView;
+      revokeAllGeneratedBlobUrls();
       hideAllViews();
       if(isAdminView){
           document.getElementById('admin-view').style.display='block';
@@ -648,7 +1446,10 @@
           }
           loadAllData();
           if (currentUserRole === 'super_admin') renderEditorsList();
-      } else { document.getElementById('user-view').style.display='block'; }
+      } else {
+          document.getElementById('user-view').style.display='block';
+          renderUser();
+      }
   }
 
   function switchTab(tabName,el){
@@ -675,9 +1476,15 @@
   }
 
   async function approveDesign(id) {
-      const minO = allDesigns.length > 0 ? Math.min(...allDesigns.map(d => d.order || 0)) - 1 : 1;
-      await supabaseClient.from('designs').update({status:'published', order:minO}).eq('id',id);
-      showToastMessage("Design Approved!"); loadAllData();
+      try {
+          const minO = allDesigns.length > 0 ? Math.min(...allDesigns.map(d => d.order || 0)) - 1 : 1;
+          const { error } = await supabaseClient.from('designs').update({status:'published', order:minO}).eq('id',id);
+          if (error) throw error;
+          showToastMessage("Design Approved!");
+          loadAllData();
+      } catch (err) {
+          showAlert("Error", err.message || "Could not approve design.", "❌");
+      }
   }
 
   function renderAdmin(){
@@ -735,6 +1542,11 @@
       }).join('')||'<p>No designs.</p>';
   }
 
+  function openPublicBulk(event, designId) {
+      event.stopPropagation();
+      openBulkModal(designId);
+  }
+
   function renderUser(){
       document.getElementById('category-bar').innerHTML=`<div class="cat-tab ${currentCategoryFilter==='all'?'active':''}" onclick="filterCategory('all')">All</div>`+allCategories.map(cat=>`<div class="cat-tab ${currentCategoryFilter===cat.id?'active':''}" onclick="filterCategory('${cat.id}')">${cat.name}</div>`).join('');
       
@@ -744,19 +1556,21 @@
       const grid=document.getElementById('design-grid');
       if(filtered.length===0){grid.innerHTML=`<div style="width:100%;text-align:center;padding:60px 20px;"><h3>No designs found</h3></div>`;return}
       
-      grid.innerHTML=filtered.map(d=>`
+      grid.innerHTML = buildMasonryHTML(filtered, d => `
           <div class="design-card ${d.id===currentDesignId?'active':''}" id="card-${d.id}">
               <div class="img-container" onclick="toggleCard('${d.id}')">
-                  <img src="${d.previewUrl}" loading="lazy" decoding="async">
+                  <img src="${generatedBlobUrls[d.id] || d.previewUrl}" loading="lazy" decoding="async">
                   <button class="user-copy-btn" onclick="copyDesignLink(event, '${d.id}')">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg> Copy
                   </button>
+                  ${publicBulkEnabled ? `<button class="user-bulk-btn" onclick="openPublicBulk(event, '${d.id}')">📦 Bulk Generate</button>` : ''}
               </div>
               <div class="action-area">
                   <input type="text" id="input-${d.id}" placeholder="Your Name">
                   <button class="btn primary" id="btn-${d.id}" style="width:100%;padding:14px;font-size:16px" onclick="generateImage('${d.id}')">✨ Generate & Download</button>
               </div>
-          </div>`).join('')
+          </div>
+      `);
   }
 
   function renderStats(){
@@ -765,36 +1579,85 @@
       if(el) el.innerHTML=`<div style="display:flex;flex-direction:column;gap:15px;margin-top:15px;"><div style="background:rgba(139,92,246,.1);padding:15px;border-radius:10px;display:flex;justify-content:space-between;"><span style="color:var(--text-muted);">Total Designs</span><h2 style="margin:0;color:var(--text-main);">${allDesigns.length}</h2></div><div style="background:rgba(59,130,246,.1);padding:15px;border-radius:10px;display:flex;justify-content:space-between;"><span style="color:var(--text-muted);">Total Categories</span><h2 style="margin:0;color:var(--text-main);">${allCategories.length}</h2></div><div style="background:rgba(34,197,94,.1);padding:15px;border-radius:10px;display:flex;justify-content:space-between;"><span style="color:var(--text-muted);">Total Generates</span><h2 style="margin:0;color:var(--text-main);">${totalGenerates}</h2></div></div>`;
   }
 
+  // --- AUTO-RETRY PSD DOWNLOADER (0.5s gap, 15s connect timeout, 60s start timeout) ---
+  function abortActiveFetch() {
+      if (activeFetchController) {
+          try { activeFetchController.abort(); } catch(e) {}
+          activeFetchController = null;
+      }
+  }
+
+  async function fetchWithRetry(url, designId, connectTimeoutMs = 15000, startTimeoutMs = 60000) {
+      activePreloadStartTime = Date.now();
+      while (true) {
+          if (currentDesignId !== designId && bulkDesignId !== designId) {
+              throw new Error("CANCELLED");
+          }
+
+          const elapsed = Date.now() - activePreloadStartTime;
+          const remaining = startTimeoutMs - elapsed;
+          if (remaining <= 0) {
+              throw new Error("Connection issue, please try again.");
+          }
+
+          const controller = new AbortController();
+          activeFetchController = controller;
+          const attemptTimeout = Math.min(connectTimeoutMs, remaining);
+          const timer = setTimeout(() => controller.abort(), attemptTimeout);
+
+          try {
+              if (globalLoader.classList.contains('active')) {
+                  globalLoaderText.innerText = "Downloading design....";
+              }
+
+              const response = await fetch(url, { signal: controller.signal });
+              clearTimeout(timer);
+
+              if (!response.ok) throw new Error(`Proxy HTTP ${response.status}`);
+              
+              const buffer = await response.arrayBuffer();
+              activeFetchController = null;
+              if (buffer.byteLength < 100) throw new Error("Incomplete PSD file received.");
+              return buffer;
+          } catch (err) {
+              clearTimeout(timer);
+              activeFetchController = null;
+              if (currentDesignId !== designId && bulkDesignId !== designId) {
+                  throw new Error("CANCELLED");
+              }
+              if (Date.now() - activePreloadStartTime >= startTimeoutMs) {
+                  throw new Error("Connection issue, please try again.");
+              }
+              await new Promise(r => setTimeout(r, 500));
+          }
+      }
+  }
+
   async function preloadPSD(designId) {
       if (loadedDocumentId === designId) return;
+      if (isPreloading && globalLoader.classList.contains('active')) {
+          activePreloadStartTime = Date.now();
+          globalLoaderText.innerText = "Downloading design....";
+      }
       while(isPreloading) { await new Promise(r => setTimeout(r, 100)); }
       if (loadedDocumentId === designId) return;
       isPreloading = true;
       try {
           const design = allDesigns.find(d => d.id === designId);
           if(!design) { isPreloading = false; return; }
-          
-          console.log("▶ [preload] Design:", design.name);
-          console.log("▶ [preload] PSD URL:", design.psdUrl);
 
           let arrayBuffer;
           if (cachedDesignId === design.id && cachedBuffer) {
               arrayBuffer = cachedBuffer;
           } else {
+              if (globalLoader.classList.contains('active')) {
+                  globalLoaderText.innerText = "Downloading design....";
+              }
               const proxyUrl = `${CLOUDFLARE_PROXY_URL}?url=${encodeURIComponent(design.psdUrl)}`;
-              console.log("▶ [preload] Fetching via Cloudflare...");
-              
-              const response = await fetch(proxyUrl);
-              if (!response.ok) throw new Error(`Proxy download failed (HTTP ${response.status}).`);
-              
-              arrayBuffer = await response.arrayBuffer();
-              console.log("▶ [preload] Bytes received:", arrayBuffer.byteLength);
-              
-              if (arrayBuffer.byteLength < 100) throw new Error(`File too small. Not a valid PSD.`);
+              arrayBuffer = await fetchWithRetry(proxyUrl, designId, 15000, 60000);
               
               const sig = new Uint8Array(arrayBuffer, 0, 4);
               const sigStr = String.fromCharCode(sig[0], sig[1], sig[2], sig[3]);
-              console.log("▶ [preload] Signature:", sigStr);
               if (sigStr !== '8BPS') throw new Error(`File is not a PSD (signature "${sigStr}").`);
               
               cachedBuffer = arrayBuffer;
@@ -814,30 +1677,102 @@
               isPreloading = false; return;
           }
           
+          if (globalLoader.classList.contains('active')) {
+              globalLoaderText.innerText = "Generating image....";
+          }
+
           if (design.fontUrl && !loadedFonts.has(design.fontUrl)) {
-              console.log("▶ [preload] Loading font:", design.fontUrl);
               frame.contentWindow.postMessage(`try{ app.open("${design.fontUrl}"); }catch(e){}`, "*");
               await new Promise(r => setTimeout(r, 2500));
               loadedFonts.add(design.fontUrl);
           }
           
-          console.log("▶ [preload] Posting PSD to Photopea...");
           closePhotopeaDocument();
           await new Promise(r => setTimeout(r, 300));
           frame.contentWindow.postMessage(arrayBuffer, "*");
           loadedDocumentId = design.id;
-          console.log("✅ [preload] PSD posted");
       } catch(e) {
-          console.error("❌ [preload] FAILED:", e.message);
           isPreloading = false;
+          if (e.message === "CANCELLED") return;
           throw e;
       }
       isPreloading = false;
   }
 
   function closePhotopeaDocument() {
-      frame.contentWindow.postMessage('try{ var n=0; while(app.documents.length>0 && n<10){app.activeDocument.close(); n++;} }catch(e){}', '*');
+      frame.contentWindow.postMessage('try{ app.__musaafirDocId=null; app.__musaafirOrig=null; var n=0; while(app.documents.length>0 && n<10){app.activeDocument.close(); n++;} }catch(e){}', '*');
       loadedDocumentId = null;
+  }
+
+  // --- PHOTOPEA AUTO-FIT TEXT SCRIPT (88% MAX WIDTH, PRESERVES BASELINE & CENTER) ---
+  function buildPhotopeaTextScript(designId, safeText) {
+      const safeDocId = String(designId || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+      return `try {
+          if (app.documents.length > 0) {
+              var doc = app.activeDocument;
+              var newText = "${safeText}";
+              var docKey = "${safeDocId}";
+              var foundLayer = null;
+              function findLayer(layers) {
+                  for (var i = 0; i < layers.length; i++) {
+                      var l = layers[i];
+                      try {
+                          if (l.typename === "LayerSet") {
+                              findLayer(l.layers);
+                              if (foundLayer) return;
+                          } else if (l.kind === LayerKind.TEXT) {
+                              if (l.name && l.name.toUpperCase() === "NAME") {
+                                  foundLayer = l;
+                                  return;
+                              }
+                          }
+                      } catch (e) {}
+                  }
+              }
+              findLayer(doc.layers);
+              if (foundLayer) {
+                  if (app.__musaafirDocId !== docKey || !app.__musaafirOrig) {
+                      var ob = foundLayer.bounds;
+                      app.__musaafirDocId = docKey;
+                      app.__musaafirOrig = {
+                          size: Number(foundLayer.textItem.size),
+                          centerX: (Number(ob[0]) + Number(ob[2])) / 2,
+                          bottomY: Number(ob[3])
+                      };
+                  }
+                  var orig = app.__musaafirOrig;
+                  foundLayer.textItem.size = orig.size;
+                  foundLayer.textItem.contents = newText;
+
+                  var maxW = Number(doc.width) * 0.88;
+                  var b = foundLayer.bounds;
+                  var curW = Number(b[2]) - Number(b[0]);
+                  if (curW > maxW && curW > 0) {
+                      var newSize = orig.size * (maxW / curW);
+                      if (newSize < 6) newSize = 6;
+                      foundLayer.textItem.size = newSize;
+                      b = foundLayer.bounds;
+                      var curW2 = Number(b[2]) - Number(b[0]);
+                      if (curW2 > maxW && curW2 > 0) {
+                          var refinedSize = newSize * (maxW / curW2);
+                          if (refinedSize < 6) refinedSize = 6;
+                          foundLayer.textItem.size = refinedSize;
+                          b = foundLayer.bounds;
+                      }
+                  }
+                  var curCenterX = (Number(b[0]) + Number(b[2])) / 2;
+                  var curBottomY = Number(b[3]);
+                  foundLayer.translate(orig.centerX - curCenterX, orig.bottomY - curBottomY);
+                  app.echoToOE("TEXT_APPLIED");
+              } else {
+                  app.echoToOE("ERROR: 'NAME' layer not found.");
+              }
+          } else {
+              app.echoToOE("NOT_LOADED");
+          }
+      } catch (e) {
+          app.echoToOE("ERROR: " + e.message);
+      }`;
   }
 
   function showAlert(title,msg,icon="✅"){document.getElementById('alertTitle').innerText=title;document.getElementById('alertMsg').innerText=msg;document.getElementById('alertIcon').innerText=icon;document.getElementById('customAlertModal').classList.add('active')}
@@ -858,10 +1793,61 @@
       navigator.clipboard.writeText(shareUrl).then(() => { showToastMessage("Link Copied!"); }).catch(err => { showAlert("Error", "Could not copy link", "❌"); });
   }
 
+  // --- BULK INPUT LINE-BY-LINE PASTE & COUNTER ---
+  function getUniqueBulkNames() {
+      const el = document.getElementById('bulkNamesInput');
+      if (!el) return [];
+      const rawNames = el.value.split(/\r?\n/).map(n => n.trim()).filter(n => n !== '');
+      const seen = new Set();
+      const unique = [];
+      for (const name of rawNames) {
+          const key = name.toLowerCase();
+          if (!seen.has(key)) {
+              seen.add(key);
+              unique.push(name);
+          }
+      }
+      return unique;
+  }
+
+  function updateBulkNameCount() {
+      const countEl = document.getElementById('bulkNameCount');
+      if (!countEl) return;
+      const count = getUniqueBulkNames().length;
+      countEl.innerText = `${count} / 100 names ready`;
+      countEl.style.color = count > 100 ? '#ef4444' : 'var(--text-muted)';
+  }
+
   window.addEventListener('DOMContentLoaded',()=>{
       frame.src="https://www.photopea.com#%7B%7D";
       
       try{const savedTheme=localStorage.getItem('theme'),menuItem=document.getElementById('theme-menu-item');if(savedTheme==='light'){document.getElementById('app-wrapper').classList.add('light-theme');document.body.classList.add('light-theme');menuItem.innerHTML='🌙 Switch to Dark Theme'}else{document.getElementById('app-wrapper').classList.remove('light-theme');document.body.classList.remove('light-theme');menuItem.innerHTML='☀️ Switch to Light Theme'}}catch(e){}
+
+      const bulkInput = document.getElementById('bulkNamesInput');
+      if (bulkInput) {
+          bulkInput.addEventListener('paste', (e) => {
+              const pasted = (e.clipboardData || window.clipboardData)?.getData('text');
+              if (typeof pasted !== 'string') return;
+              e.preventDefault();
+              const normalized = pasted
+                  .replace(/\r\n/g, '\n')
+                  .replace(/\r/g, '\n')
+                  .split('\n')
+                  .map(line => line.trim())
+                  .filter(line => line !== '')
+                  .join('\n');
+              const start = bulkInput.selectionStart;
+              const end = bulkInput.selectionEnd;
+              const before = bulkInput.value.slice(0, start);
+              const after = bulkInput.value.slice(end);
+              const prefix = before && !before.endsWith('\n') ? '\n' : '';
+              const suffix = after && !after.startsWith('\n') ? '\n' : '';
+              bulkInput.value = before + prefix + normalized + suffix + after;
+              const cursorPos = (before + prefix + normalized).length;
+              bulkInput.setSelectionRange(cursorPos, cursorPos);
+              updateBulkNameCount();
+          });
+      }
       
       checkAuth().then(() => { loadAllData(); });
   });
@@ -869,7 +1855,6 @@
   window.addEventListener("message", async e => {
       if(e.data==="done"){ 
           isPhotopeaReady=true; 
-          console.log("✅ Photopea Engine is Ready!");
           if(pendingGeneration){pendingGeneration();pendingGeneration=null} 
           return 
       }
@@ -877,7 +1862,7 @@
       
       if(typeof e.data==='string' && e.data.startsWith("ERROR:")){
           clearTimeout(generationTimeout); hidePhotopea();
-          if(isBulkGenerating){showAlert("Bulk Error",e.data.replace("ERROR: ",""),"❌");isBulkGenerating=false}
+          if(isBulkGenerating){showAlert("Bulk Error",e.data.replace("ERROR: ",""),"❌");resetBulkModalUI();}
           else{showAlert("Error",e.data.replace("ERROR: ",""),"❌");if(currentDesignId)resetUI(currentDesignId)}
           return
       }
@@ -902,9 +1887,13 @@
               a.download = (nameForFile || 'art') + "_Musaafir.jpg"; a.click();
               if(inputEl) inputEl.value = ""; hidePhotopea();
               if(currentDesignId){
+                  revokeGeneratedBlobUrl(currentDesignId);
+                  generatedBlobUrls[currentDesignId] = url;
                   const imgEl = document.querySelector(`#card-${currentDesignId} .img-container img`);
                   if(imgEl) imgEl.src = url;
                   resetUI(currentDesignId);
+              } else {
+                  setTimeout(() => URL.revokeObjectURL(url), 2000);
               }
           }
       }
@@ -913,45 +1902,203 @@
   function showPhotopea(){globalLoader.classList.add('active')}
   function hidePhotopea(){globalLoader.classList.remove('active')}
   
-  async function loadSettings(){try{const{data,error}=await supabaseClient.from('settings').select('*');if(error)throw error;document.getElementById('contact-fb').href=data.find(s=>s.key==='fb')?.value||"#";document.getElementById('contact-wa').href=`https://wa.me/${data.find(s=>s.key==='wa')?.value||""}`;document.getElementById('contact-email').href=`mailto:${data.find(s=>s.key==='email')?.value||""}`;document.getElementById('setting-fb').value=data.find(s=>s.key==='fb')?.value||"";document.getElementById('setting-wa').value=data.find(s=>s.key==='wa')?.value||"";document.getElementById('setting-email').value=data.find(s=>s.key==='email')?.value||""}catch(e){}}
+  // --- SETTINGS LOAD & SAVE ---
+  async function loadSettings(){
+      try {
+          const { data, error } = await supabaseClient.from('settings').select('*');
+          if (error) throw error;
+
+          const fbRaw = (data.find(s => s.key === 'fb')?.value || '').trim();
+          const waRaw = (data.find(s => s.key === 'wa')?.value || '').trim();
+          const emailRaw = (data.find(s => s.key === 'email')?.value || '').trim();
+
+          let fbHref = '#';
+          if (fbRaw) {
+              fbHref = /^https?:\/\//i.test(fbRaw) ? fbRaw : 'https://' + fbRaw;
+          }
+          const waDigits = waRaw.replace(/[^0-9]/g, '');
+          const waHref = waDigits ? `https://wa.me/${waDigits}` : '#';
+          const emailHref = emailRaw ? `mailto:${emailRaw}` : '#';
+
+          document.getElementById('contact-fb').href = fbHref;
+          document.getElementById('contact-wa').href = waHref;
+          document.getElementById('contact-email').href = emailHref;
+
+          document.getElementById('setting-fb').value = fbRaw;
+          document.getElementById('setting-wa').value = waRaw;
+          document.getElementById('setting-email').value = emailRaw;
+
+          const bulkRow = data.find(s => s.key === 'public_bulk');
+          publicBulkEnabled = bulkRow ? bulkRow.value === 'true' : false;
+
+          const approvalRow = data.find(s => s.key === 'require_approval');
+          requireApprovalEnabled = approvalRow ? approvalRow.value !== 'false' : true;
+
+          const bulkToggle = document.getElementById('toggle-public-bulk');
+          const approvalToggle = document.getElementById('toggle-require-approval');
+          if (bulkToggle) bulkToggle.checked = publicBulkEnabled;
+          if (approvalToggle) approvalToggle.checked = requireApprovalEnabled;
+      } catch(e) {
+          console.error("Load settings error:", e);
+      }
+  }
+
+  async function saveToggleSetting(key, isChecked, el) {
+      try {
+          const { error } = await supabaseClient.from('settings').upsert(
+              [{ key: key, value: isChecked ? 'true' : 'false' }],
+              { onConflict: 'key' }
+          );
+          if (error) throw error;
+
+          if (key === 'public_bulk') {
+              publicBulkEnabled = isChecked;
+              renderUser();
+          } else if (key === 'require_approval') {
+              requireApprovalEnabled = isChecked;
+          }
+          showToastMessage("Setting updated!");
+      } catch (err) {
+          if (el) el.checked = !isChecked;
+          showAlert("Save Failed", err.message || "Could not update setting.", "❌");
+      }
+  }
+
+  async function saveSettingsAdmin(){
+      try {
+          const fb = document.getElementById('setting-fb').value.trim();
+          const wa = document.getElementById('setting-wa').value.trim();
+          const email = document.getElementById('setting-email').value.trim();
+
+          const { error } = await supabaseClient.from('settings').upsert(
+              [
+                  { key: "fb", value: fb },
+                  { key: "wa", value: wa },
+                  { key: "email", value: email }
+              ],
+              { onConflict: 'key' }
+          );
+          if (error) throw error;
+
+          await loadSettings();
+          showAlert("Saved", "Links updated successfully.", "✅");
+      } catch (err) {
+          showAlert("Save Failed", err.message || "Could not update settings.", "❌");
+      }
+  }
   
-  function filterCategory(catId){ currentCategoryFilter=catId; currentDesignId=null; closePhotopeaDocument(); renderUser(); }
+  function filterCategory(catId){
+      revokeAllGeneratedBlobUrls();
+      currentCategoryFilter=catId;
+      currentDesignId=null;
+      abortActiveFetch();
+      closePhotopeaDocument();
+      renderUser();
+  }
+
   function toggleCard(id){
-      if(currentDesignId === id) { currentDesignId = null; closePhotopeaDocument(); } 
-      else { 
-          if(currentDesignId !== null) closePhotopeaDocument(); 
-          currentDesignId = id; 
-          preloadPSD(id).catch(err => console.error("Card preload error:", err.message)); 
+      if(currentDesignId === id) {
+          revokeGeneratedBlobUrl(id);
+          currentDesignId = null;
+          abortActiveFetch();
+          closePhotopeaDocument();
+      } else {
+          if(currentDesignId !== null) {
+              revokeGeneratedBlobUrl(currentDesignId);
+              abortActiveFetch();
+              closePhotopeaDocument();
+          }
+          currentDesignId = id;
+          preloadPSD(id).catch(err => console.warn("Card preload:", err.message));
       }
       renderUser();
   }
   
-  async function moveItem(store,id,dir){let items=store==='designs'?[...allDesigns]:[...allCategories],idx=items.findIndex(i=>i.id===id);if(idx===-1)return;if(dir==='up'&&idx>0){let t=items[idx];items[idx]=items[idx-1];items[idx-1]=t}else if(dir==='down'&&idx<items.length-1){let t=items[idx];items[idx]=items[idx+1];items[idx+1]=t}else return;for(let i=0;i<items.length;i++){items[i].order=i+1;await supabaseClient.from(store).update({order:items[i].order}).eq('id',items[i].id)}loadAllData()}
+  async function moveItem(store,id,dir){
+      try {
+          let items=store==='designs'?[...allDesigns]:[...allCategories];
+          let idx=items.findIndex(i=>i.id===id);
+          if(idx===-1)return;
+          if(dir==='up'&&idx>0){let t=items[idx];items[idx]=items[idx-1];items[idx-1]=t}
+          else if(dir==='down'&&idx<items.length-1){let t=items[idx];items[idx]=items[idx+1];items[idx+1]=t}
+          else return;
+          for(let i=0;i<items.length;i++){
+              items[i].order=i+1;
+              const { error } = await supabaseClient.from(store).update({order:items[i].order}).eq('id',items[i].id);
+              if (error) throw error;
+          }
+          loadAllData();
+      } catch (err) {
+          showAlert("Error", err.message || "Could not reorder items.", "❌");
+      }
+  }
+
   async function togglePublish(id){
-      const d=allDesigns.find(x=>x.id===id);
-      await supabaseClient.from('designs').update({status:d.status==='draft'?'published':'draft'}).eq('id',id);
-      loadAllData()
+      try {
+          const d=allDesigns.find(x=>x.id===id);
+          if (!d) return;
+          const { error } = await supabaseClient.from('designs').update({status:d.status==='draft'?'published':'draft'}).eq('id',id);
+          if (error) throw error;
+          loadAllData();
+      } catch (err) {
+          showAlert("Error", err.message || "Could not update design status.", "❌");
+      }
   }
   
   async function saveCategoryAdmin(){
       if(currentUserRole !== 'super_admin') return;
-      const n=document.getElementById('cat-name').value.trim();if(!n)return;const o=allCategories.length>0?Math.max(...allCategories.map(c=>c.order||0))+1:1;
-      await supabaseClient.from('categories').insert([{id:'cat_'+Date.now(),name:n,order:o}]);
-      document.getElementById('cat-name').value='';showAlert("Success","Added","✅");loadAllData()
+      const n=document.getElementById('cat-name').value.trim();
+      if(!n)return;
+      try {
+          const o=allCategories.length>0?Math.max(...allCategories.map(c=>c.order||0))+1:1;
+          const { error } = await supabaseClient.from('categories').insert([{id:'cat_'+Date.now(),name:n,order:o}]);
+          if (error) throw error;
+          document.getElementById('cat-name').value='';
+          showAlert("Success","Category added successfully.","✅");
+          loadAllData();
+      } catch (err) {
+          showAlert("Error", err.message || "Could not add category.", "❌");
+      }
   }
+
   async function deleteCategory(id){
       if(currentUserRole !== 'super_admin') return;
-      if(!await showConfirm("Delete","Sure?"))return;
-      await supabaseClient.from('categories').delete().eq('id',id);loadAllData()
+      if(!await showConfirm("Delete","Are you sure you want to delete this category?"))return;
+      try {
+          const { error } = await supabaseClient.from('categories').delete().eq('id',id);
+          if (error) throw error;
+          loadAllData();
+      } catch (err) {
+          showAlert("Error", err.message || "Could not delete category.", "❌");
+      }
   }
+
   function openEditModal(type,id){
       if(currentUserRole !== 'super_admin') return;
       editingType=type;editingId=id;document.getElementById('editModal').classList.add('active');
       if(type==='design'){const d=allDesigns.find(x=>x.id===id);document.getElementById('editModalTitle').innerText="Edit Design";document.getElementById('edit-name').value=d.name;document.getElementById('edit-category').value=d.categoryId;document.getElementById('edit-category-row').style.display='flex'}
       else{const c=allCategories.find(x=>x.id===id);document.getElementById('editModalTitle').innerText="Edit Category";document.getElementById('edit-name').value=c.name;document.getElementById('edit-category-row').style.display='none'}
   }
+
   function closeEditModal(){document.getElementById('editModal').classList.remove('active')}
-  async function saveEdit(){const n=document.getElementById('edit-name').value.trim();if(!n)return;if(editingType==='design'){await supabaseClient.from('designs').update({name:n,category_id:document.getElementById('edit-category').value}).eq('id',editingId)}else{await supabaseClient.from('categories').update({name:n}).eq('id',editingId)}closeEditModal();loadAllData()}
+
+  async function saveEdit(){
+      const n=document.getElementById('edit-name').value.trim();
+      if(!n)return;
+      try {
+          if(editingType==='design'){
+              const { error } = await supabaseClient.from('designs').update({name:n,category_id:document.getElementById('edit-category').value}).eq('id',editingId);
+              if (error) throw error;
+          } else {
+              const { error } = await supabaseClient.from('categories').update({name:n}).eq('id',editingId);
+              if (error) throw error;
+          }
+          closeEditModal();
+          loadAllData();
+      } catch (err) {
+          showAlert("Error", err.message || "Could not save changes.", "❌");
+      }
+  }
   
   async function saveDesignAdmin(){
       const n = document.getElementById('admin-name').value.trim();
@@ -974,7 +2121,7 @@
       try{
           const resPr = await fetch(`https://api.cloudinary.com/v1_1/fujerk60/auto/upload`,{method:'POST',body:fdPr});
           const dPr = await resPr.json();
-          if(!dPr.secure_url) throw new Error("Preview upload failed.");
+          if(!resPr.ok || !dPr.secure_url) throw new Error(dPr.error?.message || "Preview upload failed.");
           
           const resF = await fetch(`https://api.cloudinary.com/v1_1/fujerk60/raw/upload`,{method:'POST',body:fdF});
           const dF = await resF.json();
@@ -991,27 +2138,37 @@
           
           const minO = allDesigns.length > 0 ? Math.min(...allDesigns.map(d => d.order || 0)) - 1 : 1;
           
-          await supabaseClient.from('designs').insert([{
+          const { error: dbErr } = await supabaseClient.from('designs').insert([{
               id:'d_'+Date.now(), name:n, category_id:c, psd_url: psdDirectLink, preview_url:dPr.secure_url, font_url:fontDirectLink, status:'published', order:minO, downloads:0
           }]);
+          if (dbErr) throw dbErr;
           
           document.getElementById('admin-name').value=''; document.getElementById('admin-file').value=''; document.getElementById('admin-preview').value=''; document.getElementById('admin-font').value='';
           
-          btn.innerHTML=txt; btn.disabled=false;
           showAlert("Success!","Design Published!","🎉"); 
-          loadAllData()
+          loadAllData();
       }catch(err){ 
-          showAlert("Failed", err.message, "❌"); 
-          btn.innerHTML=txt;btn.disabled=false 
+          showAlert("Failed", err.message || "Could not publish design.", "❌"); 
+      } finally {
+          btn.innerHTML=txt; btn.disabled=false;
       }
   }
   
   async function deleteDesign(id){
       if(currentUserRole !== 'super_admin') return;
-      if(!await showConfirm("Delete","Sure?"))return;
-      await supabaseClient.from('designs').delete().eq('id',id);if(currentDesignId===id)currentDesignId=null;loadAllData()
+      if(!await showConfirm("Delete","Are you sure you want to delete this design?"))return;
+      try {
+          const { error } = await supabaseClient.from('designs').delete().eq('id',id);
+          if (error) throw error;
+          if(currentDesignId===id){
+              revokeGeneratedBlobUrl(id);
+              currentDesignId=null;
+          }
+          loadAllData();
+      } catch (err) {
+          showAlert("Error", err.message || "Could not delete design.", "❌");
+      }
   }
-  async function saveSettingsAdmin(){await supabaseClient.from('settings').upsert([{key:"fb",value:document.getElementById('setting-fb').value},{key:"wa",value:document.getElementById('setting-wa').value},{key:'email',value:document.getElementById('setting-email').value}]);showAlert("Saved","Links updated.","✅");loadSettings()}
   
   async function generateImage(cardId){
       const design=allDesigns.find(d=>d.id===cardId);
@@ -1020,19 +2177,27 @@
       
       const btn=document.getElementById(`btn-${cardId}`);
       btn.disabled=true;
-      
       btn.innerHTML = '<span class="btn-spinner"></span> Generating...';
-      globalLoaderText.innerText = "Processing..."; 
+      globalLoaderText.innerText = (loadedDocumentId === design.id || (cachedDesignId === design.id && cachedBuffer))
+          ? "Generating image...."
+          : "Downloading design....";
       showPhotopea();
       
       clearTimeout(generationTimeout);
-      generationTimeout=setTimeout(()=>{ hidePhotopea(); showAlert("Timeout","Generation took too long. Please try again.","⏳"); resetUI(cardId) },180000);
+      generationTimeout=setTimeout(()=>{
+          abortActiveFetch();
+          hidePhotopea();
+          showAlert("Timeout","Generation took too long. Please try again.","⏳");
+          resetUI(cardId);
+      }, 300000);
       
       const processPSD=async()=>{
           try{
               await preloadPSD(design.id);
+              if (currentDesignId !== cardId) return;
+              globalLoaderText.innerText = "Generating image....";
               const safeText=text.replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\n/g,'\\n').replace(/\r/g,'');
-              const changeTextScript=`try { if (app.documents.length > 0) { var doc = app.activeDocument; var newText = "${safeText}"; var found = false; function findLayer(layers){ for(var i=0;i<layers.length;i++){ var l=layers[i]; try { if(l.typename==="LayerSet"){ findLayer(l.layers) } else if(l.kind===LayerKind.TEXT){ if(l.name && l.name.toUpperCase()==="NAME"){ l.textItem.contents=newText; found=true; break; } } } catch(e){} } } findLayer(doc.layers); if(found) { app.echoToOE("TEXT_APPLIED"); } else { app.echoToOE("ERROR: 'NAME' layer not found."); } } else { app.echoToOE("NOT_LOADED"); } } catch(e) { app.echoToOE("ERROR: " + e.message); }`;
+              const changeTextScript = buildPhotopeaTextScript(design.id, safeText);
               const saveImageScript = `try { app.activeDocument.saveToOE("jpg"); } catch(e) { app.echoToOE("ERROR: " + e.message); }`;
 
               let retryCount = 0;
@@ -1042,7 +2207,7 @@
               frame.contentWindow.postMessage(changeTextScript, "*"); 
           }catch(err){ 
               hidePhotopea(); clearTimeout(generationTimeout);
-              showAlert("PSD Load Failed", err.message, "❌");
+              showAlert("Error", err.message, "❌");
               resetUI(cardId); 
           }
       };
@@ -1054,6 +2219,7 @@
           setTimeout(() => {
               if(pendingGeneration) {
                   hidePhotopea();
+                  clearTimeout(generationTimeout);
                   showAlert("Photopea Not Ready", "Editor failed to load in 60 seconds. Please refresh the page (F5) and try again.", "⏳");
                   pendingGeneration = null;
                   resetUI(cardId);
@@ -1064,21 +2230,70 @@
   
   function resetUI(cardId){ const b=document.getElementById(`btn-${cardId}`); if(b){ b.disabled=false; b.innerHTML='✨ Generate & Download' } }
   
-  function openBulkModal(id){ bulkDesignId=id; document.getElementById('bulkNamesInput').value=''; document.getElementById('bulkNamesInput').disabled=false; document.getElementById('bulkStartBtn').style.display='block'; document.getElementById('bulkCancelBtn').innerText='Cancel'; document.getElementById('bulkProgressContainer').style.display='none'; document.getElementById('bulkGenerateModal').classList.add('active'); preloadPSD(id).catch(err => console.error("Bulk preload error:", err.message)); }
-  function closeBulkModal(){ if(isBulkGenerating){ showConfirm("Stop?","Stop?").then(res=>{ if(res){ isBulkGenerating=false; hidePhotopea(); closePhotopeaDocument(); document.getElementById('bulkGenerateModal').classList.remove('active') } }) } else { closePhotopeaDocument(); document.getElementById('bulkGenerateModal').classList.remove('active') } }
+  function openBulkModal(id){ bulkDesignId=id; document.getElementById('bulkNamesInput').value=''; document.getElementById('bulkNamesInput').disabled=false; updateBulkNameCount(); document.getElementById('bulkStartBtn').style.display='block'; document.getElementById('bulkCancelBtn').innerText='Cancel'; document.getElementById('bulkProgressContainer').style.display='none'; document.getElementById('bulkGenerateModal').classList.add('active'); preloadPSD(id).catch(err => console.warn("Bulk preload:", err.message)); }
+  function closeBulkModal(){
+      if(isBulkGenerating){
+          showConfirm("Stop?","Stop?").then(res=>{
+              if(res){
+                  isBulkGenerating=false;
+                  bulkDesignId=null;
+                  clearTimeout(generationTimeout);
+                  abortActiveFetch();
+                  hidePhotopea();
+                  closePhotopeaDocument();
+                  document.getElementById('bulkGenerateModal').classList.remove('active');
+              }
+          });
+      } else {
+          bulkDesignId=null;
+          abortActiveFetch();
+          closePhotopeaDocument();
+          document.getElementById('bulkGenerateModal').classList.remove('active');
+      }
+  }
   
+  function resetBulkModalUI() {
+      isBulkGenerating = false;
+      clearTimeout(generationTimeout);
+      document.getElementById('bulkNamesInput').disabled = false;
+      document.getElementById('bulkStartBtn').style.display = 'block';
+      document.getElementById('bulkCancelBtn').innerText = 'Cancel';
+      document.getElementById('bulkProgressContainer').style.display = 'none';
+  }
+
   async function startBulkGeneration(){
-      const names=document.getElementById('bulkNamesInput').value.split('\n').map(n=>n.trim()).filter(n=>n!=='');
-      if(names.length===0)return showAlert("Error","Enter names.","⚠️"); if(names.length>20)return showAlert("Limit","Max 20.","⚠️");
+      const names = getUniqueBulkNames();
+      if(names.length===0)return showAlert("Error","Enter names.","⚠️");
+      if(names.length>100)return showAlert("Limit","Max 100.","⚠️");
       const design=allDesigns.find(d=>d.id===bulkDesignId); if(!design)return;
       
       isBulkGenerating=true; bulkQueue=names; bulkCurrentIndex=0; bulkZip=new JSZip(); bulkZipFolderName=design.name.replace(/[^a-z0-9]/gi,'_')+"_Bulk";
       document.getElementById('bulkNamesInput').disabled=true; document.getElementById('bulkStartBtn').style.display='none'; document.getElementById('bulkCancelBtn').innerText='Stop'; document.getElementById('bulkProgressContainer').style.display='block';
-      updateBulkProgress(); showPhotopea();
+      updateBulkProgress();
+      globalLoaderText.innerText = (loadedDocumentId === design.id || (cachedDesignId === design.id && cachedBuffer))
+          ? "Generating image...."
+          : "Downloading design....";
+      showPhotopea();
+
+      clearTimeout(generationTimeout);
+      generationTimeout = setTimeout(() => {
+          abortActiveFetch();
+          hidePhotopea();
+          resetBulkModalUI();
+          showAlert("Timeout", "Generation took too long. Please try again.", "⏳");
+      }, 300000);
       
       const loadAndStart = async () => { 
-          try { await preloadPSD(design.id); setTimeout(() => { processNextBulkName(design); }, 500); } 
-          catch(err) { hidePhotopea(); showAlert("PSD Load Failed", err.message, "❌"); isBulkGenerating = false; } 
+          try {
+              await preloadPSD(design.id);
+              if (!isBulkGenerating) return;
+              clearTimeout(generationTimeout);
+              setTimeout(() => { processNextBulkName(design); }, 500);
+          } catch(err) {
+              hidePhotopea();
+              resetBulkModalUI();
+              showAlert("Error", err.message, "❌");
+          } 
       };
       
       if (isPhotopeaReady) {
@@ -1088,27 +2303,35 @@
           setTimeout(() => {
               if (pendingGeneration) {
                   hidePhotopea();
+                  resetBulkModalUI();
                   showAlert("Photopea Not Ready", "Editor failed to load in 60 seconds. Please refresh and try again.", "⏳");
                   pendingGeneration = null;
-                  isBulkGenerating = false;
               }
           }, 60000);
       }
   }
   
-  function updateBulkProgress(){document.getElementById('bulkProgressText').innerText=`Processing ${bulkCurrentIndex+1} of ${bulkQueue.length}...`;document.getElementById('bulkProgressBar').style.width=((bulkCurrentIndex/bulkQueue.length)*100)+'%'}
+  function updateBulkProgress(){document.getElementById('bulkProgressText').innerText=`Generating ${bulkCurrentIndex+1} of ${bulkQueue.length}...`;document.getElementById('bulkProgressBar').style.width=((bulkCurrentIndex/bulkQueue.length)*100)+'%'}
   
   async function processNextBulkName(design){
       if(!isBulkGenerating||bulkCurrentIndex>=bulkQueue.length){ if(isBulkGenerating)finishBulkGeneration(); return }
-      updateBulkProgress(); const text=bulkQueue[bulkCurrentIndex]; globalLoaderText.innerText=`Processing ${bulkCurrentIndex+1} of ${bulkQueue.length}...`;
+      updateBulkProgress(); const text=bulkQueue[bulkCurrentIndex];
+      globalLoaderText.innerText = `Generating image.... (${bulkCurrentIndex+1}/${bulkQueue.length})`;
+
+      clearTimeout(generationTimeout);
+      generationTimeout = setTimeout(() => {
+          hidePhotopea();
+          resetBulkModalUI();
+          showAlert("Timeout", "Generation took too long. Please try again.", "⏳");
+      }, 300000);
       
       const processPSD=async()=>{
           const safeText=text.replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\n/g,'\\n').replace(/\r/g,'');
-          const changeTextScript=`try { if (app.documents.length > 0) { var doc = app.activeDocument; var newText = "${safeText}"; var found = false; function findLayer(layers){ for(var i=0;i<layers.length;i++){ var l=layers[i]; try { if(l.typename==="LayerSet"){ findLayer(l.layers) } else if(l.kind===LayerKind.TEXT){ if(l.name && l.name.toUpperCase()==="NAME"){ l.textItem.contents=newText; found=true; break; } } } catch(e){} } } findLayer(doc.layers); if(found) { app.echoToOE("TEXT_APPLIED"); } else { app.echoToOE("ERROR: 'NAME' layer not found."); } } else { app.echoToOE("NOT_LOADED"); } } catch(e) { app.echoToOE("ERROR: " + e.message); }`;
+          const changeTextScript = buildPhotopeaTextScript(design.id, safeText);
           const saveImageScript = `try { app.activeDocument.saveToOE("jpg"); } catch(e) { app.echoToOE("ERROR: " + e.message); }`;
           
           let retryCount = 0;
-          window.handleNotLoaded = () => { retryCount++; if (retryCount > 240) { hidePhotopea(); showAlert("PSD Load Timeout", "PSD could not load in time.", "❌"); isBulkGenerating = false; window.handleNotLoaded=null; window.handleTextApplied=null; return; } setTimeout(() => frame.contentWindow.postMessage(changeTextScript, "*"), 500); };
+          window.handleNotLoaded = () => { retryCount++; if (retryCount > 240) { hidePhotopea(); resetBulkModalUI(); showAlert("PSD Load Timeout", "PSD could not load in time.", "❌"); window.handleNotLoaded=null; window.handleTextApplied=null; return; } setTimeout(() => frame.contentWindow.postMessage(changeTextScript, "*"), 500); };
           window.handleTextApplied = () => { window.handleNotLoaded=null; window.handleTextApplied=null; if (!isBulkGenerating) return; setTimeout(() => { if (isBulkGenerating) frame.contentWindow.postMessage(saveImageScript, "*"); }, 300); };
 
           frame.contentWindow.postMessage(changeTextScript, "*");
@@ -1117,19 +2340,47 @@
   }
   
   async function finishBulkGeneration(){
-      globalLoaderText.innerText="Processing complete..."; document.getElementById('bulkProgressBar').style.width='100%';
-      bulkZip.generateAsync({type:"blob"}).then(async content=>{
-          const a=document.createElement("a"); a.href=URL.createObjectURL(content); a.download=bulkZipFolderName+".zip"; a.click(); URL.revokeObjectURL(a.href);
-          isBulkGenerating=false; hidePhotopea(); closePhotopeaDocument(); document.getElementById('bulkGenerateModal').classList.remove('active'); loadAllData()
-      })
+      clearTimeout(generationTimeout);
+      globalLoaderText.innerText="Generating image....";
+      document.getElementById('bulkProgressBar').style.width='100%';
+      try {
+          const content = await bulkZip.generateAsync({type:"blob"});
+          const zipUrl = URL.createObjectURL(content);
+          const a = document.createElement("a");
+          a.href = zipUrl;
+          a.download = bulkZipFolderName + ".zip";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(zipUrl), 2000);
+
+          isBulkGenerating = false;
+          bulkDesignId = null;
+          hidePhotopea();
+          closePhotopeaDocument();
+          document.getElementById('bulkGenerateModal').classList.remove('active');
+          loadAllData();
+      } catch (err) {
+          hidePhotopea();
+          resetBulkModalUI();
+          showAlert("ZIP Generation Failed", "Unable to create the ZIP archive. Please try again.", "❌");
+      }
   }
   
   function toggleMenu(){document.getElementById('dropdownMenu').classList.toggle('active');document.getElementById('menuOverlay').classList.toggle('active')}
   function openGuide(){document.getElementById('infoModalTitle').innerHTML="📖 Guide";document.getElementById('infoModalBody').innerHTML=`<ul><li><b>Step 1:</b> Choose design.</li><li><b>Step 2:</b> Type name.</li><li><b>Step 3:</b> Click Generate.</li><li><b>Step 4:</b> Image downloads.</li></ul>`;document.getElementById('infoModal').classList.add('active')}
-  function openContact(){hideAllViews();document.getElementById('contact-page').style.display='block'}
-  function openAbout(){hideAllViews();document.getElementById('about-page').style.display='block'}
-  function closeSubPage(pageId){document.getElementById(pageId).style.display='none';document.getElementById('user-view').style.display='block'}
-  function hideAllViews(){document.getElementById('user-view').style.display='none';document.getElementById('contact-page').style.display='none';document.getElementById('about-page').style.display='none';document.getElementById('admin-view').style.display='none';document.getElementById('guidelines-page').style.display='none'}
+  function openContact(){revokeAllGeneratedBlobUrls();hideAllViews();document.getElementById('contact-page').style.display='block'}
+  function openAbout(){revokeAllGeneratedBlobUrls();hideAllViews();document.getElementById('about-page').style.display='block'}
+  function closeSubPage(pageId){document.getElementById(pageId).style.display='none';document.getElementById('user-view').style.display='block';renderUser()}
+  function hideAllViews(){
+      document.getElementById('user-view').style.display='none';
+      document.getElementById('contact-page').style.display='none';
+      document.getElementById('about-page').style.display='none';
+      document.getElementById('admin-view').style.display='none';
+      document.getElementById('guidelines-page').style.display='none';
+      document.getElementById('gallery-page').style.display='none';
+      document.getElementById('shared-viewer-page').style.display='none';
+  }
   function closeModal(e){if(e.target.classList.contains('modal-overlay'))e.target.classList.remove('active')}
 </script>
 </body>
