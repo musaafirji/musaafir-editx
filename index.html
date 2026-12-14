@@ -224,18 +224,29 @@
       margin-bottom: 8px;
   }
   .gallery-preview-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(75px, 1fr));
-      gap: 10px;
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 8px;
       margin-bottom: 20px;
-      max-height: 220px;
-      overflow-y: auto;
-      padding: 4px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 2px 8px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+  }
+  .gallery-preview-grid::-webkit-scrollbar {
+      height: 4px;
+  }
+  .gallery-preview-grid::-webkit-scrollbar-thumb {
+      background: rgba(139, 92, 246, 0.45);
+      border-radius: 4px;
   }
   .gallery-thumb {
       position: relative;
-      aspect-ratio: 1;
-      border-radius: 10px;
+      flex: 0 0 54px;
+      width: 54px;
+      height: 54px;
+      border-radius: 8px;
       overflow: hidden;
       border: 1px solid var(--card-border);
       background: #000;
@@ -251,16 +262,16 @@
   }
   .gallery-thumb-remove {
       position: absolute;
-      top: 4px;
-      right: 4px;
-      width: 20px;
-      height: 20px;
+      top: 2px;
+      right: 2px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
-      background: rgba(0, 0, 0, 0.75);
+      background: rgba(0, 0, 0, 0.78);
       color: #fff;
       border: none;
-      font-size: 12px;
-      line-height: 20px;
+      font-size: 11px;
+      line-height: 16px;
       text-align: center;
       cursor: pointer;
       padding: 0;
@@ -951,7 +962,7 @@
 
       info.style.display = 'block';
       info.innerText = `${gallerySelectedFiles.length} image${gallerySelectedFiles.length > 1 ? 's' : ''} selected`;
-      grid.style.display = 'grid';
+      grid.style.display = 'flex';
 
       gallerySelectedFiles.forEach((file, idx) => {
           const thumb = document.createElement('div');
