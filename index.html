@@ -679,6 +679,8 @@
 
   // Track generated single-image Object URLs per card for safe memory cleanup
   const generatedBlobUrls = {};
+  // Store original NAME layer metrics per designId in parent JS (never attach custom props to Photopea app)
+  const designOrigMetrics = {};
 
   const frame=document.getElementById('photopea-frame'),globalLoader=document.getElementById('global-loader'),globalLoaderText=document.getElementById('global-loader-text');
   let isPhotopeaReady=false,pendingGeneration=null,generationTimeout=null;
@@ -1711,18 +1713,30 @@
   }
 
   function closePhotopeaDocument() {
-      frame.contentWindow.postMessage('try{ app.__musaafirDocId=null; app.__musaafirOrig=null; var n=0; while(app.documents.length>0 && n<10){app.activeDocument.close(); n++;} }catch(e){}', '*');
+      frame.contentWindow.postMessage('try{ var n=0; while(app.documents.length>0 && n<10){app.activeDocument.close(); n++;} }catch(e){}', '*');
       loadedDocumentId = null;
   }
 
-  // --- PHOTOPEA AUTO-FIT TEXT SCRIPT (88% MAX WIDTH, PRESERVES BASELINE & CENTER) ---
+  // --- PHOTOPEA AUTO-FIT TEXT SCRIPT (88% MAX WIDTH, SAFE UNIT CONVERSION, NO CUSTOM APP PROPS) ---
   function buildPhotopeaTextScript(designId, safeText) {
       const safeDocId = String(designId || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+      const saved = designOrigMetrics[designId];
+      const hasSaved = !!(saved && isFinite(saved.size) && isFinite(saved.centerX) && isFinite(saved.bottomY));
+      const savedSize = hasSaved ? saved.size : 'null';
+      const savedCenterX = hasSaved ? saved.centerX : 'null';
+      const savedBottomY = hasSaved ? saved.bottomY : 'null';
+
       return `try {
           if (app.documents.length > 0) {
               var doc = app.activeDocument;
               var newText = "${safeText}";
               var docKey = "${safeDocId}";
+              function toNum(v) {
+                  if (v === null || v === undefined) return NaN;
+                  if (typeof v === "number") return v;
+                  if (typeof v === "object" && typeof v.value === "number") return v.value;
+                  return parseFloat(v);
+              }
               var foundLayer = null;
               function findLayer(layers) {
                   for (var i = 0; i < layers.length; i++) {
@@ -1742,38 +1756,51 @@
               }
               findLayer(doc.layers);
               if (foundLayer) {
-                  if (app.__musaafirDocId !== docKey || !app.__musaafirOrig) {
+                  var origSize = ${savedSize};
+                  var origCenterX = ${savedCenterX};
+                  var origBottomY = ${savedBottomY};
+
+                  if (origSize === null || origCenterX === null || origBottomY === null) {
                       var ob = foundLayer.bounds;
-                      app.__musaafirDocId = docKey;
-                      app.__musaafirOrig = {
-                          size: Number(foundLayer.textItem.size),
-                          centerX: (Number(ob[0]) + Number(ob[2])) / 2,
-                          bottomY: Number(ob[3])
-                      };
+                      origSize = toNum(foundLayer.textItem.size);
+                      origCenterX = (toNum(ob[0]) + toNum(ob[2])) / 2;
+                      origBottomY = toNum(ob[3]);
+                      if (!isNaN(origSize) && !isNaN(origCenterX) && !isNaN(origBottomY)) {
+                          app.echoToOE("ORIG_METRICS:" + docKey + ":" + origSize + ":" + origCenterX + ":" + origBottomY);
+                      }
                   }
-                  var orig = app.__musaafirOrig;
-                  foundLayer.textItem.size = orig.size;
+
+                  if (!isNaN(origSize) && origSize > 0) {
+                      foundLayer.textItem.size = origSize;
+                  }
                   foundLayer.textItem.contents = newText;
 
-                  var maxW = Number(doc.width) * 0.88;
+                  var docW = toNum(doc.width);
+                  var maxW = docW * 0.88;
                   var b = foundLayer.bounds;
-                  var curW = Number(b[2]) - Number(b[0]);
-                  if (curW > maxW && curW > 0) {
-                      var newSize = orig.size * (maxW / curW);
+                  var curW = toNum(b[2]) - toNum(b[0]);
+
+                  if (!isNaN(maxW) && maxW > 0 && !isNaN(curW) && curW > maxW && !isNaN(origSize) && origSize > 0) {
+                      var newSize = origSize * (maxW / curW);
                       if (newSize < 6) newSize = 6;
                       foundLayer.textItem.size = newSize;
                       b = foundLayer.bounds;
-                      var curW2 = Number(b[2]) - Number(b[0]);
-                      if (curW2 > maxW && curW2 > 0) {
+                      var curW2 = toNum(b[2]) - toNum(b[0]);
+                      if (!isNaN(curW2) && curW2 > maxW && curW2 > 0) {
                           var refinedSize = newSize * (maxW / curW2);
                           if (refinedSize < 6) refinedSize = 6;
                           foundLayer.textItem.size = refinedSize;
                           b = foundLayer.bounds;
                       }
                   }
-                  var curCenterX = (Number(b[0]) + Number(b[2])) / 2;
-                  var curBottomY = Number(b[3]);
-                  foundLayer.translate(orig.centerX - curCenterX, orig.bottomY - curBottomY);
+
+                  if (!isNaN(origCenterX) && !isNaN(origBottomY)) {
+                      var curCenterX = (toNum(b[0]) + toNum(b[2])) / 2;
+                      var curBottomY = toNum(b[3]);
+                      if (!isNaN(curCenterX) && !isNaN(curBottomY)) {
+                          foundLayer.translate(origCenterX - curCenterX, origBottomY - curBottomY);
+                      }
+                  }
                   app.echoToOE("TEXT_APPLIED");
               } else {
                   app.echoToOE("ERROR: 'NAME' layer not found.");
@@ -1870,6 +1897,19 @@
           return 
       }
       if(typeof e.data==='string' && e.data.startsWith("STATUS:")) return;
+      if(typeof e.data==='string' && e.data.startsWith("ORIG_METRICS:")){
+          const parts = e.data.split(":");
+          if (parts.length === 5) {
+              const id = parts[1];
+              const size = parseFloat(parts[2]);
+              const centerX = parseFloat(parts[3]);
+              const bottomY = parseFloat(parts[4]);
+              if (id && isFinite(size) && isFinite(centerX) && isFinite(bottomY)) {
+                  designOrigMetrics[id] = { size, centerX, bottomY };
+              }
+          }
+          return;
+      }
       
       if(typeof e.data==='string' && e.data.startsWith("ERROR:")){
           clearTimeout(generationTimeout); hidePhotopea();
