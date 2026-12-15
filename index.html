@@ -330,7 +330,7 @@
       border-top: 1px solid var(--card-border);
   }
 
-  /* --- COMPACT SINGLE-STEP LIVE UPLOAD PROGRESS BOX --- */
+  /* --- COMPACT SINGLE-STEP LIVE UPLOAD & DOWNLOAD PROGRESS BOX --- */
   .upload-live-box {
       display: none;
       margin-top: 14px;
@@ -339,6 +339,7 @@
       background: var(--bg-color);
       border: 1px solid var(--card-border);
       animation: fadeIn 0.2s ease;
+      text-align: left;
   }
   .upload-live-box.error {
       border-color: rgba(239, 68, 68, 0.45);
@@ -390,9 +391,21 @@
       justify-content: space-between;
       align-items: center;
       font-size: 11px;
+      font-weight: 500;
       color: var(--text-muted);
       margin-top: 6px;
       font-variant-numeric: tabular-nums;
+  }
+  .global-dl-box {
+      width: min(320px, 88vw);
+      margin-top: 20px;
+      background: rgba(19, 23, 32, 0.88);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+  body.light-theme .global-dl-box {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(139, 92, 246, 0.25);
   }
 
   /* --- TOGGLE SWITCH STYLES --- */
@@ -462,7 +475,11 @@
 </head>
 <body>
 <iframe id="photopea-frame" src="about:blank"></iframe>
-<div id="global-loader"><div class="spinner"></div><div id="global-loader-text" style="margin-top:20px;">Downloading design....</div></div>
+<div id="global-loader">
+  <div class="spinner"></div>
+  <div id="global-loader-text" style="margin-top:20px;">Downloading design....</div>
+  <div class="upload-live-box global-dl-box" id="global-download-progress"></div>
+</div>
 
 <div id="toast-container"></div>
 
@@ -729,6 +746,7 @@
   const SUPABASE_KEY = "sb_publishable_ik3CjSFxytZPpLVT1VCAYA_c2idSRTg";
   const CLOUDFLARE_PROXY_URL = "https://proxy.musaafirji.cc";
   const MAX_GALLERY_FILE_SIZE = 32 * 1024 * 1024; // 32 MB (ImgBB limit)
+  const FONT_BUFFER_BYTES = 1024 * 1024; // +1 MB buffer for font size in total design size
   const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   let allDesigns=[],allCategories=[],currentDesignId=null,currentCategoryFilter='all',editingId=null,editingType='';
@@ -764,7 +782,17 @@
   let activeFetchController = null;
   let loadedFonts = new Set();
 
-  // --- COMPACT SINGLE-STEP LIVE UPLOAD PROGRESS HELPERS ---
+  // Live download progress state (syncs background preload with global loader overlay)
+  let downloadProgressState = {
+      designId: null,
+      active: false,
+      loadedBytes: 0,
+      totalBytes: 0,
+      hasTotal: false,
+      isComplete: false
+  };
+
+  // --- COMPACT SINGLE-STEP LIVE UPLOAD & DOWNLOAD PROGRESS HELPERS ---
   function formatFileSize(bytes) {
       if (!bytes || bytes <= 0) return '0 KB';
       if (bytes < 1024 * 1024) {
@@ -773,7 +801,7 @@
       return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
   }
 
-  function updateLiveUploadUI(boxId, { label, pct = 0, loadedBytes = 0, totalBytes = 0, state = 'uploading' }) {
+  function updateLiveUploadUI(boxId, { label, pct = 0, loadedBytes = 0, totalBytes = 0, state = 'uploading', rightSizeOverride = '', rightTopOverride = '' }) {
       const box = document.getElementById(boxId);
       if (!box) return;
 
@@ -783,9 +811,9 @@
       if (state === 'processing') box.classList.add('processing');
 
       const clampedPct = Math.max(0, Math.min(100, Math.round(pct)));
-      const rightTopText = state === 'error' ? 'Failed' : `${clampedPct}%`;
+      const rightTopText = rightTopOverride || (state === 'error' ? 'Failed' : `${clampedPct}%`);
       const leftSizeText = formatFileSize(loadedBytes);
-      const rightSizeText = formatFileSize(totalBytes);
+      const rightSizeText = rightSizeOverride || formatFileSize(totalBytes);
 
       box.innerHTML = `
           <div class="upload-live-top">
@@ -808,6 +836,61 @@
       box.style.display = 'none';
       box.classList.remove('error', 'processing');
       box.innerHTML = '';
+  }
+
+  // --- GLOBAL LOADER DOWNLOAD / GENERATE UI SYNC ---
+  function renderGlobalDownloadProgress() {
+      if (!globalLoader.classList.contains('active')) return;
+      globalLoaderText.style.display = 'none';
+
+      if (downloadProgressState.hasTotal && downloadProgressState.totalBytes > 0) {
+          const loaded = Math.min(downloadProgressState.loadedBytes, downloadProgressState.totalBytes);
+          const pct = downloadProgressState.isComplete
+              ? 100
+              : Math.min(99, Math.round((loaded / downloadProgressState.totalBytes) * 100));
+
+          updateLiveUploadUI('global-download-progress', {
+              label: 'Downloading design...',
+              pct,
+              loadedBytes: loaded,
+              totalBytes: downloadProgressState.totalBytes,
+              state: downloadProgressState.isComplete ? 'uploading' : 'uploading'
+          });
+      } else {
+          const pct = downloadProgressState.isComplete ? 100 : 100;
+          updateLiveUploadUI('global-download-progress', {
+              label: 'Downloading design...',
+              pct,
+              loadedBytes: downloadProgressState.loadedBytes,
+              totalBytes: downloadProgressState.loadedBytes,
+              state: downloadProgressState.isComplete ? 'uploading' : 'processing',
+              rightTopOverride: downloadProgressState.isComplete ? '100%' : '...',
+              rightSizeOverride: downloadProgressState.isComplete
+                  ? formatFileSize(downloadProgressState.loadedBytes)
+                  : '...'
+          });
+      }
+  }
+
+  function setGlobalLoaderDownloading(designId) {
+      if (!downloadProgressState.active || downloadProgressState.designId !== designId) {
+          downloadProgressState = {
+              designId,
+              active: true,
+              loadedBytes: 0,
+              totalBytes: 0,
+              hasTotal: false,
+              isComplete: false
+          };
+      }
+      globalLoaderText.style.display = 'none';
+      renderGlobalDownloadProgress();
+  }
+
+  function setGlobalLoaderGenerating(text = 'Generating image....') {
+      hideLiveUploadUI('global-download-progress');
+      globalLoaderText.style.display = 'block';
+      globalLoaderText.innerText = text;
   }
 
   function uploadFileWithProgress({ url, formData, headers = {}, file, label, boxId, onProcessingText = '' }) {
@@ -1814,12 +1897,13 @@
       if(el) el.innerHTML=`<div style="display:flex;flex-direction:column;gap:15px;margin-top:15px;"><div style="background:rgba(139,92,246,.1);padding:15px;border-radius:10px;display:flex;justify-content:space-between;"><span style="color:var(--text-muted);">Total Designs</span><h2 style="margin:0;color:var(--text-main);">${allDesigns.length}</h2></div><div style="background:rgba(59,130,246,.1);padding:15px;border-radius:10px;display:flex;justify-content:space-between;"><span style="color:var(--text-muted);">Total Categories</span><h2 style="margin:0;color:var(--text-main);">${allCategories.length}</h2></div><div style="background:rgba(34,197,94,.1);padding:15px;border-radius:10px;display:flex;justify-content:space-between;"><span style="color:var(--text-muted);">Total Generates</span><h2 style="margin:0;color:var(--text-main);">${totalGenerates}</h2></div></div>`;
   }
 
-  // --- AUTO-RETRY PSD DOWNLOADER (0.5s gap, 15s connect timeout, 60s start timeout) ---
+  // --- AUTO-RETRY STREAMING PSD DOWNLOADER (LIVE PROGRESS + 1 MB FONT BUFFER) ---
   function abortActiveFetch() {
       if (activeFetchController) {
           try { activeFetchController.abort(); } catch(e) {}
           activeFetchController = null;
       }
+      downloadProgressState.active = false;
   }
 
   async function fetchWithRetry(url, designId, connectTimeoutMs = 15000, startTimeoutMs = 60000) {
@@ -1841,16 +1925,85 @@
           const timer = setTimeout(() => controller.abort(), attemptTimeout);
 
           try {
+              downloadProgressState = {
+                  designId,
+                  active: true,
+                  loadedBytes: 0,
+                  totalBytes: 0,
+                  hasTotal: false,
+                  isComplete: false
+              };
               if (globalLoader.classList.contains('active')) {
-                  globalLoaderText.innerText = "Downloading design....";
+                  renderGlobalDownloadProgress();
               }
 
               const response = await fetch(url, { signal: controller.signal });
               clearTimeout(timer);
 
               if (!response.ok) throw new Error(`Proxy HTTP ${response.status}`);
-              
-              const buffer = await response.arrayBuffer();
+
+              const contentLength = parseInt(response.headers.get('content-length') || '0', 10);
+              const hasTotal = isFinite(contentLength) && contentLength > 0;
+              downloadProgressState.hasTotal = hasTotal;
+              downloadProgressState.totalBytes = hasTotal ? (contentLength + FONT_BUFFER_BYTES) : 0;
+
+              if (globalLoader.classList.contains('active')) {
+                  renderGlobalDownloadProgress();
+              }
+
+              let buffer;
+              if (response.body && typeof response.body.getReader === 'function') {
+                  const reader = response.body.getReader();
+                  const chunks = [];
+                  let receivedBytes = 0;
+                  let lastUiUpdate = 0;
+
+                  while (true) {
+                      if (currentDesignId !== designId && bulkDesignId !== designId) {
+                          try { reader.cancel(); } catch(e) {}
+                          throw new Error("CANCELLED");
+                      }
+                      const { done, value } = await reader.read();
+                      if (done) break;
+                      if (value && value.byteLength > 0) {
+                          chunks.push(value);
+                          receivedBytes += value.byteLength;
+                          downloadProgressState.loadedBytes = receivedBytes;
+
+                          const now = Date.now();
+                          if (globalLoader.classList.contains('active') && (now - lastUiUpdate >= 60)) {
+                              lastUiUpdate = now;
+                              renderGlobalDownloadProgress();
+                          }
+                      }
+                  }
+
+                  const merged = new Uint8Array(receivedBytes);
+                  let offset = 0;
+                  for (const chunk of chunks) {
+                      merged.set(chunk, offset);
+                      offset += chunk.byteLength;
+                  }
+                  buffer = merged.buffer;
+
+                  if (!downloadProgressState.hasTotal) {
+                      downloadProgressState.hasTotal = true;
+                      downloadProgressState.totalBytes = receivedBytes + FONT_BUFFER_BYTES;
+                  }
+                  downloadProgressState.loadedBytes = receivedBytes;
+                  if (globalLoader.classList.contains('active')) {
+                      renderGlobalDownloadProgress();
+                  }
+              } else {
+                  buffer = await response.arrayBuffer();
+                  downloadProgressState.hasTotal = true;
+                  downloadProgressState.totalBytes = buffer.byteLength + FONT_BUFFER_BYTES;
+                  downloadProgressState.loadedBytes = buffer.byteLength;
+                  if (globalLoader.classList.contains('active')) {
+                      renderGlobalDownloadProgress();
+                  }
+              }
+
               activeFetchController = null;
               if (buffer.byteLength < 100) throw new Error("Incomplete PSD file received.");
               return buffer;
@@ -1872,11 +2025,15 @@
       if (loadedDocumentId === designId) return;
       if (isPreloading && globalLoader.classList.contains('active')) {
           activePreloadStartTime = Date.now();
-          globalLoaderText.innerText = "Downloading design....";
+          if (downloadProgressState.active && downloadProgressState.designId === designId) {
+              renderGlobalDownloadProgress();
+          }
       }
       while(isPreloading) { await new Promise(r => setTimeout(r, 100)); }
       if (loadedDocumentId === designId) return;
       isPreloading = true;
+      let downloadedFresh = false;
+
       try {
           const design = allDesigns.find(d => d.id === designId);
           if(!design) { isPreloading = false; return; }
@@ -1885,9 +2042,7 @@
           if (cachedDesignId === design.id && cachedBuffer) {
               arrayBuffer = cachedBuffer;
           } else {
-              if (globalLoader.classList.contains('active')) {
-                  globalLoaderText.innerText = "Downloading design....";
-              }
+              downloadedFresh = true;
               const proxyUrl = `${CLOUDFLARE_PROXY_URL}?url=${encodeURIComponent(design.psdUrl)}`;
               arrayBuffer = await fetchWithRetry(proxyUrl, designId, 15000, 60000);
               
@@ -1909,11 +2064,9 @@
           }
           
           if (currentDesignId !== designId && bulkDesignId !== designId) {
-              isPreloading = false; return;
-          }
-          
-          if (globalLoader.classList.contains('active')) {
-              globalLoaderText.innerText = "Generating image....";
+              downloadProgressState.active = false;
+              isPreloading = false;
+              return;
           }
 
           if (design.fontUrl && !loadedFonts.has(design.fontUrl)) {
@@ -1921,12 +2074,35 @@
               await new Promise(r => setTimeout(r, 2500));
               loadedFonts.add(design.fontUrl);
           }
+
+          // Smoothly finish download bar at 100% (PSD + 1 MB) before switching to Generating image
+          if (downloadedFresh && downloadProgressState.designId === designId) {
+              downloadProgressState.isComplete = true;
+              if (downloadProgressState.hasTotal && downloadProgressState.totalBytes > 0) {
+                  downloadProgressState.loadedBytes = downloadProgressState.totalBytes;
+              }
+              if (globalLoader.classList.contains('active')) {
+                  renderGlobalDownloadProgress();
+                  await new Promise(r => setTimeout(r, 250));
+              }
+          }
+          downloadProgressState.active = false;
+
+          if (currentDesignId !== designId && bulkDesignId !== designId) {
+              isPreloading = false;
+              return;
+          }
+          
+          if (globalLoader.classList.contains('active')) {
+              setGlobalLoaderGenerating("Generating image....");
+          }
           
           closePhotopeaDocument();
           await new Promise(r => setTimeout(r, 300));
           frame.contentWindow.postMessage(arrayBuffer, "*");
           loadedDocumentId = design.id;
       } catch(e) {
+          downloadProgressState.active = false;
           isPreloading = false;
           if (e.message === "CANCELLED") return;
           throw e;
@@ -2176,7 +2352,10 @@
   });
   
   function showPhotopea(){globalLoader.classList.add('active')}
-  function hidePhotopea(){globalLoader.classList.remove('active')}
+  function hidePhotopea(){
+      globalLoader.classList.remove('active');
+      hideLiveUploadUI('global-download-progress');
+  }
   
   // --- SETTINGS LOAD & SAVE ---
   async function loadSettings(){
@@ -2492,10 +2671,14 @@
       const btn=document.getElementById(`btn-${cardId}`);
       btn.disabled=true;
       btn.innerHTML = '<span class="btn-spinner"></span> Generating...';
-      globalLoaderText.innerText = (loadedDocumentId === design.id || (cachedDesignId === design.id && cachedBuffer))
-          ? "Generating image...."
-          : "Downloading design....";
       showPhotopea();
+
+      const isAlreadyDownloaded = (loadedDocumentId === design.id || (cachedDesignId === design.id && cachedBuffer));
+      if (isAlreadyDownloaded) {
+          setGlobalLoaderGenerating("Generating image....");
+      } else {
+          setGlobalLoaderDownloading(design.id);
+      }
       
       clearTimeout(generationTimeout);
       generationTimeout=setTimeout(()=>{
@@ -2509,7 +2692,7 @@
           try{
               await preloadPSD(design.id);
               if (currentDesignId !== cardId) return;
-              globalLoaderText.innerText = "Generating image....";
+              setGlobalLoaderGenerating("Generating image....");
               const safeText=text.replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\n/g,'\\n').replace(/\r/g,'');
               const changeTextScript = buildPhotopeaTextScript(design.id, safeText);
               const saveImageScript = `try { app.activeDocument.saveToOE("jpg"); } catch(e) { app.echoToOE("ERROR: " + e.message); }`;
@@ -2584,10 +2767,14 @@
       isBulkGenerating=true; bulkQueue=names; bulkCurrentIndex=0; bulkZip=new JSZip(); bulkZipFolderName=design.name.replace(/[^a-z0-9]/gi,'_')+"_Bulk";
       document.getElementById('bulkNamesInput').disabled=true; document.getElementById('bulkStartBtn').style.display='none'; document.getElementById('bulkCancelBtn').innerText='Stop'; document.getElementById('bulkProgressContainer').style.display='block';
       updateBulkProgress();
-      globalLoaderText.innerText = (loadedDocumentId === design.id || (cachedDesignId === design.id && cachedBuffer))
-          ? "Generating image...."
-          : "Downloading design....";
       showPhotopea();
+
+      const isAlreadyDownloaded = (loadedDocumentId === design.id || (cachedDesignId === design.id && cachedBuffer));
+      if (isAlreadyDownloaded) {
+          setGlobalLoaderGenerating("Generating image....");
+      } else {
+          setGlobalLoaderDownloading(design.id);
+      }
 
       clearTimeout(generationTimeout);
       generationTimeout = setTimeout(() => {
@@ -2630,7 +2817,7 @@
   async function processNextBulkName(design){
       if(!isBulkGenerating||bulkCurrentIndex>=bulkQueue.length){ if(isBulkGenerating)finishBulkGeneration(); return }
       updateBulkProgress(); const text=bulkQueue[bulkCurrentIndex];
-      globalLoaderText.innerText = `Generating image.... (${bulkCurrentIndex+1}/${bulkQueue.length})`;
+      setGlobalLoaderGenerating(`Generating image.... (${bulkCurrentIndex+1}/${bulkQueue.length})`);
 
       clearTimeout(generationTimeout);
       generationTimeout = setTimeout(() => {
@@ -2655,7 +2842,7 @@
   
   async function finishBulkGeneration(){
       clearTimeout(generationTimeout);
-      globalLoaderText.innerText="Generating image....";
+      setGlobalLoaderGenerating("Generating image....");
       document.getElementById('bulkProgressBar').style.width='100%';
       try {
           const content = await bulkZip.generateAsync({type:"blob"});
